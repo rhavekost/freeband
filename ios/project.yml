@@ -100,5 +100,6 @@ schemes:
         Freeband: all
     test:
       testPlans:
-        - path: Freeband.xctestplan
+        - path: Unit.xctestplan
           defaultPlan: true
+        - path: Full.xctestplan

@@ -7,14 +7,13 @@ harness:
 # Simulator for the XCTest targets; override with `make test SIM='platform=iOS Simulator,name=iPhone 17'`.
 SIM ?= platform=iOS Simulator,name=iPhone 18 Pro
 
-# Unit configuration of the Freeband test plan. A plan cannot switch a target off per configuration,
-# so the UI bundle is skipped here on the command line.
+# Unit test plan (FreebandTests only; the scheme default, so Cmd-U in Xcode runs the same).
 test:
-	cd ios && rm -rf build/Unit.xcresult && xcodegen generate && xcodebuild test -scheme Freeband -testPlan Freeband -only-test-configuration Unit -skip-testing:FreebandUITests -destination "$(SIM)" -resultBundlePath build/Unit.xcresult
+	cd ios && rm -rf build/Unit.xcresult && xcodegen generate && xcodebuild test -scheme Freeband -testPlan Unit -destination "$(SIM)" -resultBundlePath build/Unit.xcresult
 
-# Full configuration: unit tests plus the UI tests.
+# Full test plan: unit tests plus the UI tests.
 test-ui:
-	cd ios && rm -rf build/Full.xcresult && xcodegen generate && xcodebuild test -scheme Freeband -testPlan Freeband -only-test-configuration Full -destination "$(SIM)" -resultBundlePath build/Full.xcresult
+	cd ios && rm -rf build/Full.xcresult && xcodegen generate && xcodebuild test -scheme Freeband -testPlan Full -destination "$(SIM)" -resultBundlePath build/Full.xcresult
 
 coverage:
 	@echo "make coverage: added in Task 6"; exit 1
