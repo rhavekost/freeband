@@ -24,6 +24,8 @@
 #   migration          number of lines ending in "migration passed" (one per store flavour run)
 #   background-refresh the program prints nothing on success (it uses precondition()): recorded as 1
 set -euo pipefail
+# NOTE: each h_* function runs inside `if`, where bash ignores set -e. Every command that is not
+# the last of a function therefore ends in "|| return 1"; the last one supplies the return status.
 
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -36,39 +38,39 @@ F=$ROOT/ios/Freeband
 
 h_protocol() {
     local d=$ROOT/ios/tests/protocol
-    swiftc "$F/Band/MiProtocol.swift" "$F/Band/MiProtocolV1.swift" "$F/Band/MiBind.swift" "$d/main.swift" -o "$T/mitest"
+    swiftc "$F/Band/MiProtocol.swift" "$F/Band/MiProtocolV1.swift" "$F/Band/MiBind.swift" "$d/main.swift" -o "$T/mitest" || return 1
     TZ=UTC "$T/mitest" | (cd "$d" && uv run -q --no-project --with cryptography python3 check_vectors.py)
 }
 h_activity() {
     local d=$ROOT/ios/tests/activity
-    swiftc "$F/Band/ActivityFiles.swift" "$d/swift/main.swift" -o "$T/act"
-    (cd "$d/swift" && "$T/act" | tee "$T/activity-swift.out")
+    swiftc "$F/Band/ActivityFiles.swift" "$d/swift/main.swift" -o "$T/act" || return 1
+    (cd "$d/swift" && "$T/act" | tee "$T/activity-swift.out") || return 1
     (cd "$d" && python3 activity_ref.py --selftest)
 }
 h_ingest() {
     local d=$ROOT/ios/tests/ingest
-    swiftc "$F/Band/ActivityFiles.swift" "$F"/Analytics/*.swift "$F/Data/IngestMapper.swift" "$F/Data/Calibration.swift" "$d/main.swift" -o "$T/ingest"
+    swiftc "$F/Band/ActivityFiles.swift" "$F"/Analytics/*.swift "$F/Data/IngestMapper.swift" "$F/Data/Calibration.swift" "$d/main.swift" -o "$T/ingest" || return 1
     (cd "$d" && "$T/ingest")
 }
 h_store() {
     local d=$ROOT/ios/tests/ingest/store
     swiftc -D DEBUG "$d/stub.swift" "$F/Band/ActivityFiles.swift" "$F"/Analytics/*.swift "$F"/Data/*.swift \
-        "$F/App/DemoData.swift" "$F/Integrations/HealthExportPlan.swift" "$d/main.swift" -o "$T/store"
+        "$F/App/DemoData.swift" "$F/Integrations/HealthExportPlan.swift" "$d/main.swift" -o "$T/store" || return 1
     (cd "$d" && "$T/store")
 }
 h_analytics() {
     local d=$ROOT/ios/tests/analytics
-    swiftc "$F"/Analytics/*.swift "$d/main.swift" -o "$T/an"
+    swiftc "$F"/Analytics/*.swift "$d/main.swift" -o "$T/an" || return 1
     (cd "$d" && "$T/an")
 }
 h_keystore() {
     local d=$ROOT/ios/tests/keystore
-    swiftc "$F/Band/KeyStore.swift" "$d/main.swift" -o "$T/kstest"
+    swiftc "$F/Band/KeyStore.swift" "$d/main.swift" -o "$T/kstest" || return 1
     (cd "$d" && "$T/kstest")
 }
 h_health_export() {
     local d=$ROOT/ios/tests/health-export
-    swiftc "$F"/Analytics/*.swift "$F/Integrations/HealthExportPlan.swift" "$F/Integrations/HealthExportMapping.swift" "$d/main.swift" -o "$T/health-export"
+    swiftc "$F"/Analytics/*.swift "$F/Integrations/HealthExportPlan.swift" "$F/Integrations/HealthExportMapping.swift" "$d/main.swift" -o "$T/health-export" || return 1
     (cd "$d" && "$T/health-export")
 }
 h_health_export_store() {
@@ -76,7 +78,7 @@ h_health_export_store() {
         "$F"/Analytics/*.swift "$F"/Data/*.swift "$F/App/DemoData.swift" \
         "$F/Integrations/HealthExportPlan.swift" "$F/Integrations/HealthExportMapping.swift" \
         "$F/Integrations/HealthKitWriter.swift" "$F/Integrations/HealthExportService.swift" \
-        "$ROOT/ios/tests/health-export/store/main.swift" -o "$T/health-export-store"
+        "$ROOT/ios/tests/health-export/store/main.swift" -o "$T/health-export-store" || return 1
     "$T/health-export-store"
 }
 h_migration() {
@@ -84,7 +86,7 @@ h_migration() {
 }
 h_background_refresh() {
     local d=$ROOT/ios/tests/background-refresh
-    swiftc "$F/App/BackgroundRefreshPolicy.swift" "$d/main.swift" -o "$T/bgrefresh"
+    swiftc "$F/App/BackgroundRefreshPolicy.swift" "$d/main.swift" -o "$T/bgrefresh" || return 1
     "$T/bgrefresh"
 }
 
