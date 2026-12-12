@@ -13,7 +13,7 @@ import UserNotifications
 extension AppModel {
     // MARK: background sync
 
-    static let backgroundRefreshID = "dev.cobanov.freeband.sync"
+    static let backgroundRefreshID = "com.kostlabs.freeband.sync"
     static let backgroundRefreshEnabledKey = BackgroundRefreshPolicy.key
 
     /// A sync nobody asked for runs when the last complete one is older than this,
