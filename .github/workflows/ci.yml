@@ -102,6 +102,12 @@ jobs:
         run: |
           xcrun simctl list devices available
           sh scripts/ci-pick-simulator.sh >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        # Boot it before xcodebuild asks, so the app launch in the UI test does not race a cold simulator.
+        run: |
+          UDID="${SIM##*id=}"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
       - name: Unit and UI tests
         run: make test-ui
       - name: Upload result bundle

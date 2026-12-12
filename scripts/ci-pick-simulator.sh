@@ -1,6 +1,7 @@
 #!/bin/sh
-# Prints `SIM=<xcodebuild destination>` for the newest available iPhone simulator, so the
-# workflow can append it to $GITHUB_ENV. Used by CI only; locally the Makefile default applies.
+# Prints `SIM=<xcodebuild destination>` for an available iPhone simulator (a "Pro" model of the
+# newest iOS if there is one, the same shape the Makefile defaults to), so the workflow can append
+# it to $GITHUB_ENV. Used by CI only; locally the Makefile default applies.
 set -eu
 xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -14,7 +15,7 @@ for runtime, devices in data.items():
     for d in devices:
         name = d["name"]
         if name.startswith("iPhone") and "Duo" not in name and d.get("isAvailable", True):
-            key = (version, name)
+            key = (version, name.endswith(" Pro"), name)
             if best is None or key > best[0]:
                 best = (key, d["udid"])
 if best is None:
