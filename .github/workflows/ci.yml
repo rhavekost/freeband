@@ -36,7 +36,13 @@ jobs:
           sudo xcode-select -s "$DEVELOPER_DIR"
           xcodebuild -version
       - name: Install tools
-        run: brew install xcodegen uv
+        # Retried: a runner occasionally fails to resolve ghcr.io (seen once, run 49037807539).
+        run: |
+          for attempt in 1 2 3; do
+            brew install xcodegen uv && exit 0
+            echo "brew install failed (attempt $attempt)"; sleep 15
+          done
+          exit 1
       - name: Run the upstream harness programs
         run: make harness
 
@@ -51,7 +57,13 @@ jobs:
           sudo xcode-select -s "$DEVELOPER_DIR"
           xcodebuild -version
       - name: Install tools
-        run: brew install xcodegen
+        # Retried: a runner occasionally fails to resolve ghcr.io (seen once, run 49037807539).
+        run: |
+          for attempt in 1 2 3; do
+            brew install xcodegen && exit 0
+            echo "brew install failed (attempt $attempt)"; sleep 15
+          done
+          exit 1
       - name: Pick a simulator
         run: |
           xcrun simctl list devices available
@@ -79,7 +91,13 @@ jobs:
           sudo xcode-select -s "$DEVELOPER_DIR"
           xcodebuild -version
       - name: Install tools
-        run: brew install xcodegen
+        # Retried: a runner occasionally fails to resolve ghcr.io (seen once, run 49037807539).
+        run: |
+          for attempt in 1 2 3; do
+            brew install xcodegen && exit 0
+            echo "brew install failed (attempt $attempt)"; sleep 15
+          done
+          exit 1
       - name: Pick a simulator
         run: |
           xcrun simctl list devices available
