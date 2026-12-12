@@ -1,0 +1,10 @@
+count protocol 85
+count activity 169
+count ingest 481
+count store 84
+count analytics 285
+count keystore 5
+count health-export 2
+count health-export-store 1
+count migration 2
+count background-refresh 1
