@@ -1,0 +1,55 @@
+{
+  "configurations": [
+    {
+      "id": "5A1E0A10-0000-4000-8000-000000000001",
+      "name": "Unit",
+      "options": {
+        "testExecutionOrdering": "random"
+      }
+    },
+    {
+      "id": "5A1E0A10-0000-4000-8000-000000000002",
+      "name": "Full",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": true,
+    "codeCoverageTargets": [
+      {
+        "containerPath": "container:Freeband.xcodeproj",
+        "identifier": "Freeband",
+        "name": "Freeband"
+      }
+    ],
+    "environmentVariableEntries": [
+      {
+        "key": "TZ",
+        "value": "UTC"
+      }
+    ],
+    "targetForVariableExpansion": {
+      "containerPath": "container:Freeband.xcodeproj",
+      "identifier": "Freeband",
+      "name": "Freeband"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Freeband.xcodeproj",
+        "identifier": "FreebandTests",
+        "name": "FreebandTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Freeband.xcodeproj",
+        "identifier": "FreebandUITests",
+        "name": "FreebandUITests"
+      }
+    }
+  ],
+  "version": 1
+}

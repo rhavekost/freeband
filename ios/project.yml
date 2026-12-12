@@ -56,3 +56,49 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+  FreebandTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FreebandTests
+        excludes:
+          - "LocalRecordings/**"
+          - "Support/harness-counts.txt"
+      # Fixtures stay where upstream keeps them; copied into the bundle as activity/fixtures.
+      - path: tests/activity/fixtures
+        type: folder
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: activity
+      - path: FreebandTests/Support/harness-counts.txt
+        buildPhase: resources
+    dependencies:
+      - target: Freeband
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kostlabs.freeband.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Freeband.app/Freeband
+        BUNDLE_LOADER: $(TEST_HOST)
+        GENERATE_INFOPLIST_FILE: YES
+  FreebandUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: FreebandUITests
+    dependencies:
+      - target: Freeband
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kostlabs.freeband.uitests
+        TEST_TARGET_NAME: Freeband
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Freeband:
+    build:
+      targets:
+        Freeband: all
+    test:
+      testPlans:
+        - path: Freeband.xctestplan
+          defaultPlan: true

@@ -4,10 +4,10 @@ import SwiftUI
 
 @main
 struct FreebandApp: App {
-    @StateObject private var session = AppSession.shared
-
     init() {
         FBAppearance.configureNavigationBars()
+        // A unit-test host starts no session, Bluetooth manager or background registration (TestHost).
+        guard !TestHost.isUnitTestHost else { return }
         // Created now, not with the first window: when iOS relaunches the app in the background for
         // the held session there is no window, and the Bluetooth manager must exist at launch
         // (docs/STAY-CONNECTED.md section 3).
@@ -17,12 +17,26 @@ struct FreebandApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if DesignGallery.isRequested { DesignGallery() } else { app }
-            #else
-            app
-            #endif
+            if TestHost.isUnitTestHost {
+                EmptyView()
+            } else {
+                AppContent()
+            }
         }
+    }
+}
+
+/// The app proper. It owns the session, so nothing touches `AppSession.shared` when the window shows
+/// `EmptyView` for a unit-test host.
+private struct AppContent: View {
+    @StateObject private var session = AppSession.shared
+
+    var body: some View {
+        #if DEBUG
+        if DesignGallery.isRequested { DesignGallery() } else { app }
+        #else
+        app
+        #endif
     }
 
     private var app: some View {

@@ -6,3 +6,5 @@ out/
 __pycache__/
 xcuserdata/
 *.xcuserstate
+ios/build/
+ios/FreebandTests/LocalRecordings/
