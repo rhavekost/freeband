@@ -58,7 +58,7 @@ runs them automatically, there is no coverage, and the Bluetooth layer (`BandLin
 - The protocol test's Python cross-check (`ios/tests/protocol/check_vectors.py`) needs `cryptography`.
   Run it with `uv run --no-project --with cryptography`.
 - Gadgetbridge fixtures are AGPL. They stay test data only, and no Gadgetbridge code is translated.
-- Fork identifiers (bundle ID prefix `dev.cobanov` → `com.rhavekost`, `DEVELOPMENT_TEAM`, BG task ID, Keychain
+- Fork identifiers (bundle ID prefix `dev.cobanov` → `com.kostlabs`, `DEVELOPMENT_TEAM`, BG task ID, Keychain
   service) change in a separate prerequisite commit. Test targets must use the same prefix.
 
 ## Approaches considered
