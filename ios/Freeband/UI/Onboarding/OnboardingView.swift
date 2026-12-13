@@ -182,7 +182,15 @@ struct KeyImportStep: View {
             if found.isEmpty {
                 picking = true
             } else {
-                done(model.add(keys: found.filter { chosen.contains($0.hex) }))
+                let keys = found.filter { chosen.contains($0.hex) }
+                let added = model.add(keys: keys)
+                if added.count < BandKey.groupedByBand(keys).count {
+                    // Some key was refused by the keychain: stay here, and Continue tries again (adding is repeatable).
+                    error = String(localized: "Freeband couldn't save every band's key in this phone's keychain. Try again.")
+                } else {
+                    error = nil
+                    done(added)
+                }
             }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder, .item]) { result in

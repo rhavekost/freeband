@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftData
 import Testing
@@ -129,7 +130,43 @@ import Testing
         #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
     }
 
-    @Test func failedVaultWriteWhenIdentifiedKeepsTheStoredKeys() async throws {
+    /// The key import reports fewer bands than it was given when the keychain gives out part way: the
+    /// onboarding step compares the two counts and stays on its screen with an error.
+    @Test func importReturnsFewerBandsThanKeyGroupsWhenAWriteIsRefused() async throws {
+        let rig = try await Rig()
+        let keys = [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.key),
+                    BandKey(name: "Xiaomi Smart Band 10 AB12", mac: "AA:BB:CC:DD:AB:12", hex: Self.otherKey)]
+        rig.vault.allowedWrites = 1
+
+        let added = rig.model.add(keys: keys)
+
+        #expect(BandKey.groupedByBand(keys).count == 2)
+        #expect(added.count == 1, "the second band's key was refused")
+        #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 1)
+        #expect(rig.vault.bandKeys(try #require(added.first).id) == [Self.key])
+
+        // Continue is pressed again: the first band is matched, the second is added.
+        rig.vault.allowedWrites = nil
+        let again = rig.model.add(keys: keys)
+        #expect(again.count == 2)
+        #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 2)
+    }
+
+    @Test func refusedKeyWriteWhenAddingToAKnownBandDeletesItsKeysAsTheKeychainDoes() async throws {
+        let rig = try await Rig()
+        let band = rig.addBand()
+        try rig.context.save()
+        rig.vault.setBandKeys([Self.key], for: band.id)
+        rig.vault.failWrites = true
+
+        let added = rig.model.add(keys: [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.otherKey)])
+
+        #expect(added.isEmpty)
+        #expect(rig.vault.bandKeys(band.id).isEmpty, "Vault.set deletes the old item before it adds the new one")
+        #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
+    }
+
+    @Test func refusedKeyWriteWhenIdentifiedIsLoggedAndTheKeychainHasDroppedTheKeys() async throws {
         let rig = try await Rig()
         let band = rig.addBand()
         rig.vault.setBandKeys([Self.key, Self.otherKey], for: band.id)
@@ -137,30 +174,39 @@ import Testing
 
         rig.link.onIdentified?(band.id, 1, nil)
 
-        #expect(rig.vault.bandKeys(band.id) == [Self.key, Self.otherKey])
+        #expect(rig.vault.bandKeys(band.id).isEmpty, "Vault.set deletes the old item before it adds the new one")
         #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
     }
 
-    @Test func duplicateBandsMergeAndTheirKeysFollow() async throws {
+    @Test func duplicateBandsStayApartWhileTheirKeysCantBeSavedAndMergeAfterwards() async throws {
         let rig = try await Rig()
         let first = rig.addBand()
         let second = Band(name: "Xiaomi Smart Band 10 Pro 5E6F", mac: Self.mac)
         second.addedAt = first.addedAt.addingTimeInterval(60)
         rig.context.insert(second)
+        let namespace = UUID()
+        second.healthExportNamespace = namespace
         rig.vault.setBandKeys([Self.key], for: first.id)
         rig.vault.setBandKeys([Self.otherKey], for: second.id)
 
-        // Keys that can't be saved leave both bands and both keys where they are.
+        // The merge writes the keeper's keys first. Refused, nothing about either band has changed: the
+        // namespaces are not shared, the rows stay, the duplicate keeps its key. The keeper's own key went
+        // with the refused write, as in the Keychain.
         rig.vault.failWrites = true
         rig.model.mergeDuplicateBands()
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 2)
+        #expect(first.healthExportNamespace == nil, "the keeper did not take the duplicate's export namespace")
+        #expect(second.healthExportNamespace == namespace)
+        #expect(rig.vault.bandKeys(first.id).isEmpty)
         #expect(rig.vault.bandKeys(second.id) == [Self.otherKey])
         #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
 
+        // The next launch merges them: the duplicate's key moves to the keeper, which takes the namespace.
         rig.vault.failWrites = false
         rig.model.mergeDuplicateBands()
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 1)
-        #expect(rig.vault.bandKeys(first.id) == [Self.key, Self.otherKey])
+        #expect(first.healthExportNamespace == namespace)
+        #expect(rig.vault.bandKeys(first.id) == [Self.otherKey])
         #expect(rig.vault.bandKeys(second.id).isEmpty)
     }
 
@@ -176,6 +222,11 @@ import Testing
         await rig.model.healthExport.waitUntilIdle()  // the first run finds nothing to write
         #expect(rig.writer.saved.isEmpty)
 
+        // A run is a rising edge of the service's `busy`: count them from here on.
+        var runs = 0
+        let counting = rig.model.healthExport.$busy.removeDuplicates().sink { if $0 { runs += 1 } }
+        defer { counting.cancel() }
+
         let names = AppModelRig.fileNames
         for name in names { try rig.receive(ActivityFixtureFiles.data(name), from: band) }
         #expect(try rig.context.fetchCount(FetchDescriptor<ActivityBlob>()) == names.count, "every file is stored as it arrives")
@@ -188,9 +239,10 @@ import Testing
         #expect(try rig.context.fetchCount(FetchDescriptor<MinuteDay>()) > 0, "the minute day was ingested")
         #expect(try rig.context.fetchCount(FetchDescriptor<SleepRecord>()) > 0, "the night was ingested")
 
+        #expect(runs == 1, "four files arriving together make one export run, not one each")
         let written = rig.writer.saved
         #expect(!written.isEmpty, "the ingested history reached the writer")
-        #expect(Set(written.map(\.sample.identifier)).count == written.count, "no sample is written twice: one run")
+        #expect(Set(written.map(\.sample.identifier)).count == written.count, "no sample is written twice")
         let ledger = try rig.context.fetch(FetchDescriptor<HealthExportLedgerRow>())
         #expect(ledger.count == written.count)
 
@@ -199,6 +251,7 @@ import Testing
         rig.model.healthExport.schedule(onlyIfChanged: true)
         await rig.model.healthExport.waitUntilIdle()
         #expect(rig.writer.savedBatches.count == batches)
+        #expect(runs == 1, "and no run was started for it")
     }
 
     // MARK: - background run

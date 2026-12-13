@@ -25,7 +25,9 @@ extension AppModel {
                 return band.name == lead.name.trimmingCharacters(in: .whitespaces)
             }
             let band = match ?? Band(name: BandKey.bestName(group), mac: lead.mac)
-            // The key first: a band whose key can't be saved is not added, and an existing one is left as it is.
+            // The key first: a band whose key can't be saved is not added. For a band that is already added,
+            // the failed write has deleted its stored keys (`Vault.set` deletes before it adds), so its key
+            // has to be imported again.
             guard vault.setBandKeys(vault.bandKeys(band.id) + group.map(\.hex), for: band.id) else {
                 link.note(Self.keySaveFailure)
                 continue

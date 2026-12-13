@@ -424,15 +424,17 @@ final class AppModel: ObservableObject {
             if first.healthExportNamespace != nil || band.healthExportNamespace != nil {
                 guard let a = first.mac, let b = band.mac, a.caseInsensitiveCompare(b) == .orderedSame else { continue }
                 if let a = first.healthExportNamespace, let b = band.healthExportNamespace, a != b { continue }
-                if first.healthExportNamespace == nil { first.healthExportNamespace = band.healthExportNamespace }
             }
             let from = band.id
-            // The keys move first: when they can't be saved, the duplicate stays as it is (with its
-            // key) and is tried again at the next launch.
+            // The keys move first, before anything about either band changes. When they can't be saved the
+            // duplicate stays as it is, with its own key, and is tried again at the next launch. The failed
+            // write has already deleted the keeper's own keys (`Vault.set` deletes before it adds), so
+            // the merge that follows moves the duplicate's key alone.
             guard vault.setBandKeys(vault.bandKeys(first.id) + vault.bandKeys(from), for: first.id) else {
                 link.note(Self.keySaveFailure)
                 continue
             }
+            if first.healthExportNamespace == nil { first.healthExportNamespace = band.healthExportNamespace }
             reassign(from: from, to: first.id)
             vault.removeBandKey(from)
             if band.name.localizedCaseInsensitiveContains("pro"), !first.name.localizedCaseInsensitiveContains("pro") {

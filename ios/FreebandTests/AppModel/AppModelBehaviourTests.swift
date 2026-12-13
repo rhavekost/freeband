@@ -29,6 +29,8 @@ import Testing
         #expect(!rig.defaults.bool(forKey: AppModel.shareLocationKey))
         rig.model.refreshSharedLocation()
 
+        rig.defaults.set(true, forKey: AppModel.backgroundRefreshEnabledKey)  // the rig starts with it off
+        #expect(BackgroundRefreshPolicy.isEnabled(rig.defaults))
         rig.model.setBackgroundRefreshSync(false)
         #expect(rig.defaults.object(forKey: AppModel.backgroundRefreshEnabledKey) as? Bool == false)
         #expect(!BackgroundRefreshPolicy.isEnabled(rig.defaults))
@@ -51,7 +53,6 @@ import Testing
         #expect(rig.logText.contains("stay connected: no key for"))
 
         rig.defaults.set(false, forKey: AppModel.stayConnectedKey)
-        rig.defaults.set(false, forKey: AppModel.backgroundRefreshEnabledKey)  // BGTaskScheduler raises in the test host
         rig.model.enterBackground()  // nothing is running and nothing is held: only the next refresh is requested
         #expect(rig.link.phase == .idle)
         #expect(rig.model.target(for: band) == nil)
@@ -155,7 +156,12 @@ import Testing
 
         rig.link.onFinish?(band.id, .complete)
 
+        #expect(rig.model.calibration == nil, "no report before the session ends")
         #expect(try await Rig.eventually { rig.model.calibration != nil }, "the files this session parsed are reported")
+        let report = try #require(rig.model.calibration)
+        #expect(report.bandID == band.id.uuidString)
+        #expect(report.outcome == "complete")
+        #expect(report.files.count == Rig.fileNames.count)
         let exported = try #require(try rig.model.exportCalibration())
         #expect(FileManager.default.fileExists(atPath: exported.path))
         try FileManager.default.removeItem(at: exported)
