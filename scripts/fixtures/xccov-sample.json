@@ -1,0 +1,26 @@
+{
+  "targets": [
+    {
+      "name": "FreebandTests.xctest",
+      "files": [
+        {"path": "/x/ios/FreebandTests/Foo.swift", "name": "Foo.swift", "coveredLines": 40, "executableLines": 40, "lineCoverage": 1}
+      ]
+    },
+    {
+      "name": "Freeband.app",
+      "files": [
+        {"path": "/x/ios/Freeband/Band/MiProtocol.swift", "name": "MiProtocol.swift", "coveredLines": 95, "executableLines": 100, "lineCoverage": 0.95},
+        {"path": "/x/ios/Freeband/Band/MiBind.swift", "name": "MiBind.swift", "coveredLines": 90, "executableLines": 100, "lineCoverage": 0.9},
+        {"path": "/x/ios/Freeband/Band/ActivityFiles.swift", "name": "ActivityFiles.swift", "coveredLines": 92, "executableLines": 100, "lineCoverage": 0.92},
+        {"path": "/x/ios/Freeband/Analytics/A.swift", "name": "A.swift", "coveredLines": 100, "executableLines": 100, "lineCoverage": 1},
+        {"path": "/x/ios/Freeband/Analytics/B.swift", "name": "B.swift", "coveredLines": 70, "executableLines": 100, "lineCoverage": 0.7},
+        {"path": "/x/ios/Freeband/Data/Store.swift", "name": "Store.swift", "coveredLines": 50, "executableLines": 100, "lineCoverage": 0.5},
+        {"path": "/x/ios/Freeband/Band/KeyStore.swift", "name": "KeyStore.swift", "coveredLines": 100, "executableLines": 100, "lineCoverage": 1},
+        {"path": "/x/ios/Freeband/Integrations/HealthExportPlan.swift", "name": "HealthExportPlan.swift", "coveredLines": 90, "executableLines": 100, "lineCoverage": 0.9},
+        {"path": "/x/ios/Freeband/Integrations/HealthExportService.swift", "name": "HealthExportService.swift", "coveredLines": 10, "executableLines": 100, "lineCoverage": 0.1},
+        {"path": "/x/ios/Freeband/App/AppModel.swift", "name": "AppModel.swift", "coveredLines": 0, "executableLines": 100, "lineCoverage": 0},
+        {"path": "/x/ios/Freeband/Views/TodayView.swift", "name": "TodayView.swift", "coveredLines": 0, "executableLines": 200, "lineCoverage": 0}
+      ]
+    }
+  ]
+}

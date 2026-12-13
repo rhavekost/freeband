@@ -68,8 +68,8 @@ jobs:
         run: |
           xcrun simctl list devices available
           sh scripts/ci-pick-simulator.sh >> "$GITHUB_ENV"
-      - name: Unit tests
-        run: make test
+      - name: Unit tests and coverage gate
+        run: make coverage
       - name: Upload result bundle
         if: always()
         uses: actions/upload-artifact@v4

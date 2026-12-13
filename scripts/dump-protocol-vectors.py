@@ -8,7 +8,9 @@ final comparison finds everything missing and exits 1; only `want` is taken from
 not touched.
 
 Run (repository root):
-  uv run -q --no-project --with cryptography python3 -I scripts/dump-protocol-vectors.py
+  uv run -q --no-project --with cryptography python3 -I scripts/dump-protocol-vectors.py [OUTPUT]
+
+OUTPUT defaults to the committed fixture; scripts/check-fixtures-fresh.sh passes a temporary path.
 """
 import contextlib
 import io
@@ -18,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "ios/tests/protocol/check_vectors.py"
-OUT = ROOT / "ios/FreebandTests/Fixtures/protocol/expected-vectors.json"
+OUT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "ios/FreebandTests/Fixtures/protocol/expected-vectors.json"
 
 namespace = {"__name__": "check_vectors"}
 real_stdin = sys.stdin
@@ -35,4 +37,4 @@ finally:
 want = namespace["want"]
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(want, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"wrote {len(want)} vectors to {OUT.relative_to(ROOT)}")
+print(f"wrote {len(want)} vectors to {OUT}")

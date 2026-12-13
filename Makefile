@@ -1,8 +1,11 @@
 .PHONY: harness test test-ui coverage ci
 
-# The upstream standalone test programs (ios/tests/). Exit 0 = all pass.
+# The upstream standalone test programs (ios/tests/), then a check that the Python-generated test
+# fixtures are fresh, then the coverage gate's own tests. Exit 0 = all pass.
 harness:
 	bash scripts/run-harnesses.sh
+	bash scripts/check-fixtures-fresh.sh
+	python3 -m unittest discover -s scripts -p 'test_*.py'
 
 # Simulator for the XCTest targets; override with `make test SIM='platform=iOS Simulator,name=iPhone 17'`.
 SIM ?= platform=iOS Simulator,name=iPhone 18 Pro
@@ -18,8 +21,10 @@ test:
 test-ui:
 	cd ios && rm -rf build/Full.xcresult && xcodegen generate && xcodebuild test -scheme Freeband -testPlan Full -destination "$(SIM)" -resultBundlePath build/Full.xcresult $(XCODEBUILD_FLAGS)
 
-coverage:
-	@echo "make coverage: added in Task 6"; exit 1
+# The unit tests, then the per-layer coverage gate on their result bundle (scripts/coverage-floors.json
+# holds the floors; exit 1 when an enforced layer is below its floor).
+coverage: test
+	python3 scripts/coverage_gate.py ios/build/Unit.xcresult
 
 # What CI runs on every push (the UI plan runs separately: `make test-ui`).
-ci: harness test
+ci: harness coverage

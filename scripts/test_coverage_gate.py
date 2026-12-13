@@ -1,0 +1,156 @@
+"""Tests for scripts/coverage_gate.py (standard library only).
+
+Run from the repository root:
+  python3 -m unittest discover -s scripts -p 'test_*.py'
+"""
+import contextlib
+import copy
+import io
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import coverage_gate  # noqa: E402
+
+SAMPLE = HERE / "fixtures" / "xccov-sample.json"
+FLOORS = HERE / "coverage-floors.json"
+
+
+def run_gate(report, floors=FLOORS):
+    """Runs the gate on a report (a dict) and returns (exit code, stdout)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "report.json"
+        path.write_text(json.dumps(report))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = coverage_gate.main(["--json-file", str(path), "--floors", str(floors)])
+    return code, out.getvalue()
+
+
+def sample():
+    return json.loads(SAMPLE.read_text())
+
+
+def set_file(report, suffix, covered, executable):
+    for target in report["targets"]:
+        for f in target["files"]:
+            if f["path"].endswith(suffix):
+                f["coveredLines"], f["executableLines"] = covered, executable
+                return
+    raise AssertionError(suffix)
+
+
+class CoverageGateTests(unittest.TestCase):
+    def test_layer_below_floor_fails(self):
+        # The sample has Analytics at 85% (170 of 200 lines) against a floor of 90.
+        code, out = run_gate(sample())
+        self.assertEqual(code, 1)
+        analytics = next(l for l in out.splitlines() if l.startswith("Analytics"))
+        self.assertIn("170", analytics)
+        self.assertIn("200", analytics)
+        self.assertIn("85.0%", analytics)
+        self.assertIn("FAIL", analytics)
+
+    def test_all_enforced_layers_at_floor_pass(self):
+        report = sample()
+        set_file(report, "Analytics/B.swift", 90, 100)
+        set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
+        code, out = run_gate(report)
+        self.assertEqual(code, 0, out)
+
+    def test_layer_percentage_comes_from_lines_not_from_file_percentages(self):
+        # 1 of 1 line and 0 of 99 lines: the average of the file percentages is 50%, the layer is 1%.
+        report = sample()
+        set_file(report, "Analytics/A.swift", 1, 1)
+        set_file(report, "Analytics/B.swift", 0, 99)
+        _, out = run_gate(report)
+        analytics = next(l for l in out.splitlines() if l.startswith("Analytics"))
+        self.assertIn("1.0%", analytics)
+
+    def test_unenforced_layer_reports_only(self):
+        # Data is at 50% against a floor of 80, ExportService at 10% against 70, AppModel at 0% against 60:
+        # all three are listed as below their floor, none of them fails the gate.
+        report = sample()
+        set_file(report, "Analytics/B.swift", 90, 100)
+        set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
+        code, out = run_gate(report)
+        self.assertEqual(code, 0, out)
+        data = next(l for l in out.splitlines() if l.startswith("Data"))
+        self.assertIn("50.0%", data)
+        self.assertIn("below, not enforced", data)
+        self.assertNotIn("FAIL", data)
+
+    def test_enforce_flag_decides(self):
+        floors = json.loads(FLOORS.read_text())
+        for layer in floors["layers"]:
+            layer["enforce"] = layer["name"] == "Data"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "floors.json"
+            path.write_text(json.dumps(floors))
+            code, _ = run_gate(sample(), floors=path)
+        self.assertEqual(code, 1)  # Data is at 50% against 80, and now enforced
+
+    def test_unmatched_file_listed_as_other(self):
+        code, out = run_gate(sample())
+        other = next(l for l in out.splitlines() if l.startswith("Other"))
+        self.assertIn("200", other)  # TodayView.swift
+        self.assertIn("not enforced", other)
+        self.assertIn("Views/TodayView.swift", out)
+
+    def test_overall_is_reported_not_enforced(self):
+        _, out = run_gate(sample())
+        overall = next(l for l in out.splitlines() if l.startswith("Overall"))
+        # 697 of 1200 executable lines of Freeband.app (the test target is not counted)
+        self.assertIn("697", overall)
+        self.assertIn("1200", overall)
+        self.assertIn("not enforced", overall)
+
+    def test_only_the_app_target_counts(self):
+        report = sample()
+        for target in report["targets"]:
+            if target["name"] != "Freeband.app":
+                target["files"][0]["path"] = "/x/ios/Freeband/Analytics/Z.swift"
+                target["files"][0]["coveredLines"] = 9999
+                target["files"][0]["executableLines"] = 9999
+        _, out = run_gate(report)
+        self.assertNotIn("9999", out)
+
+    def test_missing_app_target_is_an_error(self):
+        report = sample()
+        report["targets"] = [t for t in report["targets"] if t["name"] != "Freeband.app"]
+        code, out = run_gate(report)
+        self.assertEqual(code, 2)
+
+    def test_enforced_layer_without_files_is_an_error(self):
+        # A glob that matches nothing would otherwise read as a layer with nothing to cover.
+        report = sample()
+        for target in report["targets"]:
+            target["files"] = [f for f in target["files"] if "KeyStore" not in f["path"]]
+        code, out = run_gate(report)
+        self.assertEqual(code, 1)
+        keystore = next(l for l in out.splitlines() if l.startswith("KeyStore"))
+        self.assertIn("no files", keystore)
+
+    def test_floors_file_matches_the_agreed_floors(self):
+        floors = json.loads(FLOORS.read_text())
+        want = {"Protocol": (90, True), "Activity": (90, True), "Analytics": (90, True), "Data": (80, False),
+                "KeyStore": (80, True), "ExportCore": (85, True), "ExportService": (70, False),
+                "AppModel": (60, False), "BandLink": (0, False)}
+        self.assertEqual({l["name"]: (l["floor"], l["enforce"]) for l in floors["layers"]}, want)
+        self.assertEqual(floors["overall"], {"floor": 80, "enforce": False})
+
+    def test_first_matching_layer_wins(self):
+        # MiProtocol.swift matches Protocol only; Band/KeyStore.swift matches KeyStore only.
+        layers = coverage_gate.load_floors(FLOORS)["layers"]
+        self.assertEqual(coverage_gate.layer_of("Band/MiProtocolV1.swift", layers), "Protocol")
+        self.assertEqual(coverage_gate.layer_of("Band/KeyStore.swift", layers), "KeyStore")
+        self.assertIsNone(coverage_gate.layer_of("Views/TodayView.swift", layers))
+
+
+if __name__ == "__main__":
+    unittest.main()
