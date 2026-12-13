@@ -7,6 +7,8 @@ rules for protocol work.
 
 ## Running things
 
+Installing this fork on a phone that has the upstream app: see [FORK.md](FORK.md).
+
 Needs Xcode (the CI image is Xcode 27.2), `xcodegen`, `python3`, and `uv` (for the `cryptography` package the
 protocol cross-check uses). Install the tools once: `brew install xcodegen uv`.
 
