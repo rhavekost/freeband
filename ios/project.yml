@@ -64,6 +64,7 @@ targets:
         excludes:
           - "LocalRecordings/**"
           - "Support/harness-counts.txt"
+          - "Fixtures/**"
       # Fixtures stay where upstream keeps them; copied into the bundle as activity/fixtures.
       - path: tests/activity/fixtures
         type: folder
@@ -73,6 +74,9 @@ targets:
             subpath: activity
       - path: FreebandTests/Support/harness-counts.txt
         buildPhase: resources
+      # Expected values computed by Python (scripts/dump-*), bundled as Fixtures/.
+      - path: FreebandTests/Fixtures
+        type: folder
     dependencies:
       - target: Freeband
     settings:

@@ -1,0 +1,3061 @@
+{
+  "crc_vectors": [
+    {
+      "hex": "",
+      "crc": "00000000"
+    },
+    {
+      "hex": "0b",
+      "crc": "45d03605"
+    },
+    {
+      "hex": "0b30557a9fc4e9",
+      "crc": "ef6f3b31"
+    },
+    {
+      "hex": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc0126",
+      "crc": "ffbae609"
+    },
+    {
+      "hex": "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c41668bb0d5fa1f44698eb3d8fd22476c91b6db00254a6f94b9de03284d7297bce1062b50759abfe4092e53789dc2e70c31567ba0c5ea0f34597ea3c8ed12375c81a6cbf0153a5f84a9cef3183d6287acd1f61b40658aafd4f91e43688db2d7fc21466b90b5daff24496e93b8dd02274c7196bbe0052a4f7499bee3082d52779cc1e60b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42",
+      "crc": "32ec5e76"
+    }
+  ],
+  "cases": [
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 all bits set",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "ffffffff",
+          "steps": 12345,
+          "active_calories": 250,
+          "hr_resting": 60,
+          "hr_max": 180,
+          "hr_max_ts": 1700001000,
+          "hr_min": 55,
+          "hr_min_ts": 1700002000,
+          "hr_avg": 80,
+          "stress_avg": 40,
+          "stress_max": 90,
+          "stress_min": 10,
+          "standing": 65793,
+          "calories": 2200,
+          "recovery_hours": 480,
+          "spo2_max": 99,
+          "spo2_max_ts": 1700003000,
+          "spo2_min": 92,
+          "spo2_min_ts": 1700004000,
+          "spo2_avg": 95,
+          "training_load_day": 130,
+          "training_load_week": 700,
+          "training_load_level": 2,
+          "vitality_light": 5,
+          "vitality_moderate": 25,
+          "vitality_high": 40,
+          "vitality_current": 280,
+          "standing_hours": [
+            0,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 no bits set",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "00000000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 partial vitality",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "80000010",
+          "steps": 12345,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": 280
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 bitmap MSB-first, slot 0",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "80000000",
+          "steps": 12345,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 bitmap MSB-first, slot 7",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "01000000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": 1700002000,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 bitmap MSB-first, slot 8",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "00800000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": 80,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 bitmap MSB-first, slot 23",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "00000100",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": 2,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 multi-byte fields are little-endian",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "80000010",
+          "steps": 67305985,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": 258
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v5 standing packs 3 bytes LE",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040501",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 61,
+        "data": {
+          "bitmap_hex": "00080000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": 13417386,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null,
+          "standing_hours": [
+            1,
+            3,
+            5,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            15,
+            18,
+            19,
+            22,
+            23
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "unsupported version 99",
+      "output": {
+        "error_class": "format"
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v3 all bits set",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040301",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 3,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 44,
+        "data": {
+          "bitmap_hex": "ffffff",
+          "steps": 12345,
+          "active_calories": 250,
+          "hr_resting": 60,
+          "hr_max": 180,
+          "hr_max_ts": 1700001000,
+          "hr_min": 55,
+          "hr_min_ts": 1700002000,
+          "hr_avg": 80,
+          "stress_avg": 40,
+          "stress_max": 90,
+          "stress_min": 10,
+          "standing": 65793,
+          "calories": 2200,
+          "recovery_hours": 480,
+          "spo2_max": 99,
+          "spo2_max_ts": 1700003000,
+          "spo2_min": 92,
+          "spo2_min_ts": 1700004000,
+          "spo2_avg": 95,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null,
+          "standing_hours": [
+            0,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v3 no bits set",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040301",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 3,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 44,
+        "data": {
+          "bitmap_hex": "000000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": null,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_daily_summary.json",
+      "name": "v3 only hr_max valid",
+      "output": {
+        "file_id": {
+          "hex": "00f15365040301",
+          "ts": 1700000000,
+          "iso_utc": "2023-11-14T22:13:20Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-11-14",
+          "version": 3,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": null,
+        "payload_len": 44,
+        "data": {
+          "bitmap_hex": "080000",
+          "steps": null,
+          "active_calories": null,
+          "hr_resting": null,
+          "hr_max": 180,
+          "hr_max_ts": null,
+          "hr_min": null,
+          "hr_min_ts": null,
+          "hr_avg": null,
+          "stress_avg": null,
+          "stress_max": null,
+          "stress_min": null,
+          "standing": null,
+          "calories": null,
+          "recovery_hours": null,
+          "spo2_max": null,
+          "spo2_max_ts": null,
+          "spo2_min": null,
+          "spo2_min_ts": null,
+          "spo2_avg": null,
+          "training_load_day": null,
+          "training_load_week": null,
+          "training_load_level": null,
+          "vitality_light": null,
+          "vitality_moderate": null,
+          "vitality_high": null,
+          "vitality_current": null
+        }
+      }
+    },
+    {
+      "fixture": "gb_fileid.json",
+      "name": "decode SPORTS/FREESTYLE/DETAILS v3",
+      "output": {
+        "hex": "21f328650403a0",
+        "ts": 1697182497,
+        "iso_utc": "2023-10-13T07:34:57Z",
+        "tz_quarters": 4,
+        "utc_offset_min": 60,
+        "local_date": "2023-10-13",
+        "version": 3,
+        "type": 1,
+        "type_name": "sports",
+        "subtype": 8,
+        "subtype_name": "freestyle",
+        "detail": 0,
+        "detail_name": "details",
+        "is_empty": false,
+        "encoded": "21f328650403a0"
+      }
+    },
+    {
+      "fixture": "gb_fileid.json",
+      "name": "decode second id of the decode/encode pair",
+      "output": {
+        "hex": "21f3286504008c",
+        "ts": 1697182497,
+        "iso_utc": "2023-10-13T07:34:57Z",
+        "tz_quarters": 4,
+        "utc_offset_min": 60,
+        "local_date": "2023-10-13",
+        "version": 0,
+        "type": 1,
+        "type_name": "sports",
+        "subtype": 3,
+        "subtype_name": "treadmill",
+        "detail": 0,
+        "detail_name": "details",
+        "is_empty": false,
+        "encoded": "21f3286504008c"
+      }
+    },
+    {
+      "fixture": "gb_fileid.json",
+      "name": "all-zero id is a placeholder",
+      "output": {
+        "hex": "00000000000000",
+        "ts": 0,
+        "iso_utc": "1970-01-01T00:00:00Z",
+        "tz_quarters": 0,
+        "utc_offset_min": 0,
+        "local_date": "1970-01-01",
+        "version": 0,
+        "type": 0,
+        "type_name": "activity",
+        "subtype": 0,
+        "subtype_name": "daily",
+        "detail": 0,
+        "detail_name": "details",
+        "is_empty": true,
+        "encoded": "00000000000000"
+      }
+    },
+    {
+      "fixture": "gb_fileid.json",
+      "name": "decode/encode list of two ids",
+      "output": [
+        {
+          "hex": "21f328650403a0",
+          "ts": 1697182497,
+          "iso_utc": "2023-10-13T07:34:57Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-10-13",
+          "version": 3,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 8,
+          "subtype_name": "freestyle",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        {
+          "hex": "21f3286504008c",
+          "ts": 1697182497,
+          "iso_utc": "2023-10-13T07:34:57Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2023-10-13",
+          "version": 0,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 3,
+          "subtype_name": "treadmill",
+          "detail": 0,
+          "detail_name": "details"
+        }
+      ]
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 SpO2 97",
+      "output": {
+        "file_id": {
+          "hex": "efb9856af40118",
+          "ts": 1787148783,
+          "iso_utc": "2026-08-19T14:13:03Z",
+          "tz_quarters": -12,
+          "utc_offset_min": -180,
+          "local_date": "2026-08-19",
+          "version": 1,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 6,
+          "subtype_name": "manual_samples",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "manual_samples",
+        "pad": 0,
+        "crc": {
+          "stored": "48461e51",
+          "computed": "48461e51",
+          "ok": true
+        },
+        "payload_len": 7,
+        "data": {
+          "samples": [
+            {
+              "ts": 1787148783,
+              "type": 18,
+              "type_name": "spo2",
+              "value": 97
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 stress 40",
+      "output": {
+        "file_id": {
+          "hex": "65c0856af40118",
+          "ts": 1787150437,
+          "iso_utc": "2026-08-19T14:40:37Z",
+          "tz_quarters": -12,
+          "utc_offset_min": -180,
+          "local_date": "2026-08-19",
+          "version": 1,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 6,
+          "subtype_name": "manual_samples",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "manual_samples",
+        "pad": 0,
+        "crc": {
+          "stored": "7805a28c",
+          "computed": "7805a28c",
+          "ok": true
+        },
+        "payload_len": 7,
+        "data": {
+          "samples": [
+            {
+              "ts": 1787150437,
+              "type": 19,
+              "type_name": "stress",
+              "value": 40
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 stress 27",
+      "output": {
+        "file_id": {
+          "hex": "d1c3856af40118",
+          "ts": 1787151313,
+          "iso_utc": "2026-08-19T14:55:13Z",
+          "tz_quarters": -12,
+          "utc_offset_min": -180,
+          "local_date": "2026-08-19",
+          "version": 1,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 6,
+          "subtype_name": "manual_samples",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "manual_samples",
+        "pad": 0,
+        "crc": {
+          "stored": "7513f9fb",
+          "computed": "7513f9fb",
+          "ok": true
+        },
+        "payload_len": 7,
+        "data": {
+          "samples": [
+            {
+              "ts": 1787151313,
+              "type": 19,
+              "type_name": "stress",
+              "value": 27
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 rejects header byte != 0xff (CRC recomputed after the mutation)",
+      "output": {
+        "error_class": "format"
+      }
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 rejects unknown type 0x04 (CRC recomputed)",
+      "output": {
+        "error_class": "format"
+      }
+    },
+    {
+      "fixture": "gb_manual_samples_v1.json",
+      "name": "v1 rejects value 101 (CRC recomputed)",
+      "output": {
+        "error_class": "format"
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary TREADMILL_V11_24APR",
+      "output": {
+        "file_id": {
+          "hex": "12b1eb69080b8d",
+          "ts": 1777053970,
+          "iso_utc": "2026-04-24T18:06:10Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-04-24",
+          "version": 11,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 3,
+          "subtype_name": "treadmill",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "9a4bb8f2",
+          "computed": "9a4bb8f2",
+          "ok": true
+        },
+        "payload_len": 168,
+        "data": {
+          "start": 1777053970,
+          "end": 1777055792,
+          "active_s": 1816,
+          "distance_m": 4479,
+          "calories": 137,
+          "pace_avg": 405,
+          "pace_max": 344,
+          "pace_min": 787,
+          "steps": 4903,
+          "step_length_cm": 88,
+          "cadence_avg": 163,
+          "cadence_max": 168,
+          "hr_avg": 167,
+          "hr_max": 179,
+          "hr_min": 94,
+          "te_aerobic": 4.2,
+          "vo2max": 0,
+          "recovery_h": 40,
+          "zone_extreme_s": 489,
+          "zone_anaerobic_s": 1223,
+          "zone_aerobic_s": 61,
+          "zone_fat_burn_s": 14,
+          "zone_warm_up_s": 16,
+          "total_calories": 186,
+          "te_anaerobic": 1.8,
+          "distance_calibrated_m": 4500,
+          "load": 104,
+          "vitality": 12,
+          "sport": "treadmill"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary TREADMILL_V9_21JUN",
+      "output": {
+        "file_id": {
+          "hex": "5820386a08098d",
+          "ts": 1782063192,
+          "iso_utc": "2026-06-21T17:33:12Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-06-21",
+          "version": 9,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 3,
+          "subtype_name": "treadmill",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "9144368c",
+          "computed": "9144368c",
+          "ok": true
+        },
+        "payload_len": 288,
+        "data": {
+          "start": 1782063192,
+          "end": 1782064775,
+          "active_s": 1576,
+          "distance_m": 2720,
+          "calories": 192,
+          "pace_max": 370,
+          "pace_min": 1428,
+          "steps": 3216,
+          "cadence_max": 180,
+          "hr_avg": 135,
+          "hr_max": 165,
+          "hr_min": 100,
+          "te_aerobic": 1.9,
+          "recovery_h": 32,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 112,
+          "zone_aerobic_s": 764,
+          "zone_fat_burn_s": 372,
+          "zone_warm_up_s": 314,
+          "load": 28,
+          "vitality": 15,
+          "sport": "treadmill"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary ROWING_V7_20APR",
+      "output": {
+        "file_id": {
+          "hex": "fa5de6690807b5",
+          "ts": 1776705018,
+          "iso_utc": "2026-04-20T17:10:18Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-04-20",
+          "version": 7,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 13,
+          "subtype_name": "rowing",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "30d4a091",
+          "computed": "30d4a091",
+          "ok": true
+        },
+        "payload_len": 101,
+        "data": {
+          "start": 1776705018,
+          "end": 1776707568,
+          "active_s": 2549,
+          "calories": 214,
+          "hr_avg": 142,
+          "hr_max": 164,
+          "hr_min": 92,
+          "te_aerobic": 3.4,
+          "recovery_h": 23,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 673,
+          "zone_aerobic_s": 1386,
+          "zone_fat_burn_s": 176,
+          "zone_warm_up_s": 276,
+          "total_calories": 283,
+          "strokes": 1208,
+          "stroke_rate_avg": 28,
+          "stroke_rate_max": 71,
+          "te_anaerobic": 0.4,
+          "load": 69,
+          "vitality": 0,
+          "sport": "rowing"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary ROWING_V7_15APR",
+      "output": {
+        "file_id": {
+          "hex": "f2cadf690807b5",
+          "ts": 1776274162,
+          "iso_utc": "2026-04-15T17:29:22Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-04-15",
+          "version": 7,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 13,
+          "subtype_name": "rowing",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "7dc4ac0b",
+          "computed": "7dc4ac0b",
+          "ok": true
+        },
+        "payload_len": 101,
+        "data": {
+          "start": 1776274162,
+          "end": 1776276688,
+          "active_s": 2525,
+          "calories": 212,
+          "hr_avg": 145,
+          "hr_max": 170,
+          "hr_min": 95,
+          "te_aerobic": 3.5,
+          "recovery_h": 28,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 1307,
+          "zone_aerobic_s": 684,
+          "zone_fat_burn_s": 254,
+          "zone_warm_up_s": 259,
+          "total_calories": 281,
+          "strokes": 1100,
+          "stroke_rate_avg": 26,
+          "stroke_rate_max": 41,
+          "te_anaerobic": 1.1,
+          "load": 77,
+          "vitality": 0,
+          "sport": "rowing"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary ROWING_V8_22AUG",
+      "output": {
+        "file_id": {
+          "hex": "25a0896a0808b5",
+          "ts": 1787404325,
+          "iso_utc": "2026-08-22T13:12:05Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-08-22",
+          "version": 8,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 13,
+          "subtype_name": "rowing",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "4b1c597e",
+          "computed": "4b1c597e",
+          "ok": true
+        },
+        "payload_len": 114,
+        "data": {
+          "start": 1787404325,
+          "end": 1787404473,
+          "active_s": 147,
+          "calories": 14,
+          "hr_avg": 129,
+          "hr_max": 145,
+          "hr_min": 106,
+          "te_aerobic": 0.3,
+          "recovery_h": 0,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 0,
+          "zone_aerobic_s": 51,
+          "zone_fat_burn_s": 59,
+          "zone_warm_up_s": 37,
+          "total_calories": 19,
+          "strokes": 46,
+          "stroke_rate_avg": 18,
+          "stroke_rate_max": 27,
+          "te_anaerobic": 0.0,
+          "load": 2,
+          "vitality": 0,
+          "sport": "rowing"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary FREESTYLE_V10_FRISBEE",
+      "output": {
+        "file_id": {
+          "hex": "1c82b969040aa1",
+          "ts": 1773765148,
+          "iso_utc": "2026-03-17T16:32:28Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2026-03-17",
+          "version": 10,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 8,
+          "subtype_name": "freestyle",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "dac0e546",
+          "computed": "dac0e546",
+          "ok": true
+        },
+        "payload_len": 104,
+        "data": {
+          "start": 1773765148,
+          "end": 1773769584,
+          "active_s": 4435,
+          "calories": 368,
+          "hr_avg": 145,
+          "hr_max": 188,
+          "hr_min": 90,
+          "te_aerobic": 4.0,
+          "recovery_h": 35,
+          "zone_extreme_s": 346,
+          "zone_anaerobic_s": 1090,
+          "zone_aerobic_s": 1797,
+          "zone_fat_burn_s": 948,
+          "zone_warm_up_s": 213,
+          "total_calories": 488,
+          "te_anaerobic": 2.6,
+          "workout_type": 807,
+          "load": 136,
+          "vitality": 0,
+          "sport": "freestyle"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary OUTDOOR_CYCLING_V8_23SEP",
+      "output": {
+        "file_id": {
+          "hex": "7681b36a0808dd",
+          "ts": 1790148982,
+          "iso_utc": "2026-09-23T07:36:22Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-09-23",
+          "version": 8,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 23,
+          "subtype_name": "outdoor_cycling",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "d59de8cb",
+          "computed": "d59de8cb",
+          "ok": true
+        },
+        "payload_len": 160,
+        "data": {
+          "workout_type": 6,
+          "start": 1790148982,
+          "end": 1790150561,
+          "active_s": 1579,
+          "distance_m": 5282,
+          "total_calories": 166,
+          "calories": 127,
+          "pace_max": 76,
+          "pace_min": 1036,
+          "speed_avg": 12.04,
+          "speed_max": 46.93,
+          "hr_avg": 133,
+          "hr_max": 168,
+          "hr_min": 80,
+          "te_aerobic": 2.3,
+          "te_anaerobic": 0.8,
+          "vo2max": 0,
+          "recovery_h": 13,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 95,
+          "zone_aerobic_s": 814,
+          "zone_fat_burn_s": 340,
+          "zone_warm_up_s": 283,
+          "load": 28,
+          "vitality": 7,
+          "sport": "outdoor_cycling"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary OUTDOOR_CYCLING_V6_23MAY",
+      "output": {
+        "file_id": {
+          "hex": "57b9116a0806dd",
+          "ts": 1779546455,
+          "iso_utc": "2026-05-23T14:27:35Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-05-23",
+          "version": 6,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 23,
+          "subtype_name": "outdoor_cycling",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "1fc234d6",
+          "computed": "1fc234d6",
+          "ok": true
+        },
+        "payload_len": 146,
+        "data": {
+          "workout_type": 6,
+          "start": 1779546455,
+          "end": 1779550758,
+          "active_s": 4303,
+          "distance_m": 11982,
+          "total_calories": 538,
+          "calories": 439,
+          "pace_max": 104,
+          "pace_min": 9892,
+          "speed_avg": 10.02,
+          "speed_max": 34.48,
+          "hr_avg": 91,
+          "hr_max": 141,
+          "hr_min": 72,
+          "te_aerobic": 0.6,
+          "te_anaerobic": 0.0,
+          "vo2max": 0,
+          "recovery_h": 0,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 0,
+          "zone_aerobic_s": 10,
+          "zone_fat_burn_s": 97,
+          "zone_warm_up_s": 1110,
+          "load": 5,
+          "vitality": 0,
+          "sport": "outdoor_cycling"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary OUTDOOR_RUN_V5_30SEP",
+      "output": {
+        "file_id": {
+          "hex": "c297bd6af405d9",
+          "ts": 1790810050,
+          "iso_utc": "2026-09-30T23:14:10Z",
+          "tz_quarters": -12,
+          "utc_offset_min": -180,
+          "local_date": "2026-09-30",
+          "version": 5,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 22,
+          "subtype_name": "outdoor_walking_v2",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "bb6e0dea",
+          "computed": "bb6e0dea",
+          "ok": true
+        },
+        "payload_len": 183,
+        "data": {
+          "workout_type": 1,
+          "start": 1790810050,
+          "end": 1790811755,
+          "active_s": 1704,
+          "distance_m": 4189,
+          "total_calories": 267,
+          "calories": 228,
+          "pace_avg": 406,
+          "pace_max": 395,
+          "pace_min": 782,
+          "speed_avg": 8.85,
+          "speed_max": 9.1,
+          "steps": 4174,
+          "step_length_cm": 100,
+          "cadence_avg": 146,
+          "cadence_max": 178,
+          "hr_avg": 162,
+          "hr_max": 200,
+          "hr_min": 119,
+          "te_aerobic": 0.0,
+          "te_anaerobic": 0.0,
+          "vo2max": 0,
+          "recovery_h": 0,
+          "zone_extreme_s": 543,
+          "zone_anaerobic_s": 324,
+          "zone_aerobic_s": 569,
+          "zone_fat_burn_s": 261,
+          "zone_warm_up_s": 2,
+          "sport": "outdoor_running"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary WALKING_V6_29MAY",
+      "output": {
+        "file_id": {
+          "hex": "96b0196a0806d9",
+          "ts": 1780068502,
+          "iso_utc": "2026-05-29T15:28:22Z",
+          "tz_quarters": 8,
+          "utc_offset_min": 120,
+          "local_date": "2026-05-29",
+          "version": 6,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 22,
+          "subtype_name": "outdoor_walking_v2",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "ee7a0e14",
+          "computed": "ee7a0e14",
+          "ok": true
+        },
+        "payload_len": 192,
+        "data": {
+          "workout_type": 2,
+          "start": 1780068502,
+          "end": 1780070415,
+          "active_s": 1912,
+          "distance_m": 3443,
+          "total_calories": 285,
+          "calories": 233,
+          "pace_avg": 555,
+          "pace_max": 379,
+          "pace_min": 884,
+          "speed_avg": 6.48,
+          "speed_max": 9.48,
+          "steps": 3830,
+          "step_length_cm": 79,
+          "cadence_avg": 125,
+          "cadence_max": 173,
+          "hr_avg": 149,
+          "hr_max": 192,
+          "hr_min": 131,
+          "te_aerobic": 3.0,
+          "te_anaerobic": 1.9,
+          "vo2max": 0,
+          "recovery_h": 19,
+          "zone_extreme_s": 113,
+          "zone_anaerobic_s": 536,
+          "zone_aerobic_s": 1130,
+          "zone_fat_burn_s": 115,
+          "zone_warm_up_s": 0,
+          "load": 61,
+          "vitality": 27,
+          "sport": "walking"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary WALKING_V9_04JAN",
+      "output": {
+        "file_id": {
+          "hex": "82525a690409d9",
+          "ts": 1767527042,
+          "iso_utc": "2026-01-04T11:44:02Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2026-01-04",
+          "version": 9,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 22,
+          "subtype_name": "outdoor_walking_v2",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "fd8e130b",
+          "computed": "fd8e130b",
+          "ok": true
+        },
+        "payload_len": 267,
+        "data": {
+          "workout_type": 2,
+          "start": 1767527043,
+          "end": 1767528481,
+          "active_s": 1437,
+          "distance_m": 2568,
+          "total_calories": 207,
+          "calories": 175,
+          "pace_avg": 547,
+          "pace_max": 470,
+          "pace_min": 854,
+          "speed_avg": 6.43,
+          "speed_max": 7.66,
+          "steps": 2982,
+          "step_length_cm": 85,
+          "cadence_avg": 127,
+          "cadence_max": 135,
+          "hr_avg": 135,
+          "hr_max": 163,
+          "hr_min": 99,
+          "te_aerobic": 2.6,
+          "te_anaerobic": 0.0,
+          "vo2max": 0,
+          "recovery_h": 16,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 213,
+          "zone_aerobic_s": 621,
+          "zone_fat_burn_s": 495,
+          "zone_warm_up_s": 80,
+          "load": 28,
+          "vitality": 10,
+          "sport": "walking"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary INDOOR_CYCLING_V9_22FEB",
+      "output": {
+        "file_id": {
+          "hex": "501fba6704099d",
+          "ts": 1740250960,
+          "iso_utc": "2025-02-22T19:02:40Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2025-02-22",
+          "version": 9,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 7,
+          "subtype_name": "indoor_cycling",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "d058a619",
+          "computed": "d058a619",
+          "ok": true
+        },
+        "payload_len": 163,
+        "data": {
+          "start": 1740250960,
+          "end": 1740253370,
+          "active_s": 2410,
+          "calories": 648,
+          "hr_avg": 135,
+          "hr_max": 150,
+          "hr_min": 94,
+          "te_aerobic": 2.9,
+          "recovery_h": 72,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 0,
+          "zone_aerobic_s": 1133,
+          "zone_fat_burn_s": 1220,
+          "zone_warm_up_s": 35,
+          "te_anaerobic": 0.0,
+          "load": 85,
+          "sport": "indoor_cycling"
+        }
+      }
+    },
+    {
+      "fixture": "gb_workout_summary_blobs.json",
+      "name": "workout summary ELLIPTICAL_V6_10FEB",
+      "output": {
+        "file_id": {
+          "hex": "e85baa670406ad",
+          "ts": 1739217896,
+          "iso_utc": "2025-02-10T20:04:56Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2025-02-10",
+          "version": 6,
+          "type": 1,
+          "type_name": "sports",
+          "subtype": 11,
+          "subtype_name": "elliptical",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "workout_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "3b68762d",
+          "computed": "3b68762d",
+          "ok": true
+        },
+        "payload_len": 83,
+        "data": {
+          "start": 1739217896,
+          "end": 1739219691,
+          "active_s": 1795,
+          "calories": 678,
+          "steps": 360,
+          "cadence_avg": 12,
+          "cadence_max": 174,
+          "hr_avg": 147,
+          "hr_max": 156,
+          "hr_min": 118,
+          "te_aerobic": 3.5,
+          "recovery_h": 72,
+          "zone_extreme_s": 0,
+          "zone_anaerobic_s": 21,
+          "zone_aerobic_s": 1724,
+          "zone_fat_burn_s": 29,
+          "zone_warm_up_s": 0,
+          "total_calories": 774,
+          "te_anaerobic": 0.3,
+          "load": 96,
+          "vitality": 3,
+          "sport": "elliptical"
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "daily details v4, every group present, extra byte in record 1",
+      "output": {
+        "file_id": {
+          "hex": "5068ed680c0400",
+          "ts": 1760389200,
+          "iso_utc": "2025-10-13T21:00:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 4,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "daily_details",
+        "pad": 0,
+        "crc": {
+          "stored": "f090de31",
+          "computed": "f090de31",
+          "ok": true
+        },
+        "payload_len": 55,
+        "data": {
+          "header_hex": "fe8ccc8cccc0",
+          "records": [
+            {
+              "steps": 12,
+              "active_calories": 3,
+              "activity_level": null,
+              "distance_m": 9,
+              "heart_rate": 72,
+              "energy": 65,
+              "spo2": 97,
+              "stress": 30,
+              "light_raw": 120,
+              "body_momentum_raw": 5,
+              "ts": 1760389200
+            },
+            {
+              "steps": 16383,
+              "active_calories": 63,
+              "activity_level": null,
+              "distance_m": 1234,
+              "heart_rate": 180,
+              "energy": 64,
+              "spo2": 0,
+              "stress": null,
+              "extra_byte": 171,
+              "light_raw": 0,
+              "body_momentum_raw": 65535,
+              "ts": 1760389260
+            },
+            {
+              "steps": 0,
+              "active_calories": 0,
+              "activity_level": null,
+              "distance_m": 0,
+              "heart_rate": 0,
+              "energy": 63,
+              "spo2": 98,
+              "stress": 0,
+              "light_raw": 7,
+              "body_momentum_raw": 1,
+              "ts": 1760389320
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "daily details v2, absent groups take no bytes, invalid group still consumed",
+      "output": {
+        "file_id": {
+          "hex": "5068ed680c0200",
+          "ts": 1760389200,
+          "iso_utc": "2025-10-13T21:00:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 2,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "daily_details",
+        "pad": 0,
+        "crc": {
+          "stored": "6d0c5573",
+          "computed": "6d0c5573",
+          "ok": true
+        },
+        "payload_len": 19,
+        "data": {
+          "header_hex": "ba0cc800",
+          "records": [
+            {
+              "steps": 100,
+              "active_calories": 5,
+              "activity_level": null,
+              "distance_m": 80,
+              "heart_rate": 95,
+              "energy": null,
+              "spo2": null,
+              "stress": null,
+              "ts": 1760389200
+            },
+            {
+              "steps": 0,
+              "active_calories": 0,
+              "activity_level": null,
+              "distance_m": 0,
+              "heart_rate": 0,
+              "energy": null,
+              "spo2": null,
+              "stress": null,
+              "extra_byte": 1,
+              "ts": 1760389260
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "daily details v3, 3 stray bytes after the last whole record",
+      "output": {
+        "file_id": {
+          "hex": "d0b9ee680c0300",
+          "ts": 1760475600,
+          "iso_utc": "2025-10-14T21:00:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-15",
+          "version": 3,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "daily_details",
+        "pad": 0,
+        "crc": {
+          "stored": "d57699ed",
+          "computed": "d57699ed",
+          "ok": true
+        },
+        "payload_len": 20,
+        "data": {
+          "header_hex": "fe8ccc8cc0",
+          "records": [
+            {
+              "steps": 42,
+              "active_calories": 7,
+              "activity_level": null,
+              "distance_m": 30,
+              "heart_rate": 88,
+              "energy": 50,
+              "spo2": 95,
+              "stress": 45,
+              "ts": 1760475600
+            }
+          ],
+          "truncated_tail": 3
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep details v5 (SUMMARY), HR+SpO2 blocks, stage/summary/RR packets",
+      "output": {
+        "file_id": {
+          "hex": "b8a4ee680c0521",
+          "ts": 1760470200,
+          "iso_utc": "2025-10-14T19:30:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "sleep_details",
+        "pad": 0,
+        "crc": {
+          "stored": "fa55b513",
+          "computed": "fa55b513",
+          "ok": true
+        },
+        "payload_len": 147,
+        "data": {
+          "bitmap_hex": "ffe0",
+          "is_awake": 1,
+          "bed_time": 1760469600,
+          "wakeup_time": 1760478000,
+          "sleep_quality": 78,
+          "v5_unknown_hex": "010203040506070809",
+          "bed_time2": 1760467800,
+          "wakeup_time2": 1760478000,
+          "hr": {
+            "unit": 60,
+            "count": 3,
+            "first_ts": 1760469600,
+            "values": [
+              58,
+              55,
+              60
+            ]
+          },
+          "spo2": {
+            "unit": 300,
+            "count": 2,
+            "first_ts": 1760470200,
+            "values": [
+              96,
+              95
+            ]
+          },
+          "snore": null,
+          "skipped_bytes": 2,
+          "trailing_bytes": 0,
+          "packets": [
+            {
+              "type": 2,
+              "ts": 1760469600,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 5
+            },
+            {
+              "type": 17,
+              "ts": 1760469600,
+              "parity": 1,
+              "header_len": 17,
+              "length": 10
+            },
+            {
+              "type": 16,
+              "ts": 1760469600,
+              "parity": 0,
+              "header_len": 17,
+              "length": 13
+            },
+            {
+              "type": 1,
+              "ts": 1760469600000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 4
+            }
+          ],
+          "stages": [
+            {
+              "ts": 1760469600,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 30
+            },
+            {
+              "ts": 1760471400,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 45
+            },
+            {
+              "ts": 1760474100,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 20
+            },
+            {
+              "ts": 1760475300,
+              "stage": "awake",
+              "raw": 0,
+              "duration_min": 5
+            },
+            {
+              "ts": 1760475600,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 40
+            }
+          ],
+          "summaries": [
+            {
+              "ts": 1760469600,
+              "sleep_index": 1,
+              "wake_count": 2,
+              "sleep_min": 135,
+              "awake_min": 5,
+              "light_min": 70,
+              "rem_min": 20,
+              "deep_min": 45,
+              "flags": 16,
+              "unknown_min": 3
+            }
+          ],
+          "rr": [
+            {
+              "ts_raw": 1760469600000,
+              "rr_ms": [
+                1000,
+                980,
+                1020,
+                950
+              ]
+            }
+          ],
+          "respiratory": [],
+          "sleep_spans": []
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep details v5, breathing rate in type-10 packets",
+      "output": {
+        "file_id": {
+          "hex": "70b0ee680c0521",
+          "ts": 1760473200,
+          "iso_utc": "2025-10-14T20:20:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "sleep_details",
+        "pad": 0,
+        "crc": {
+          "stored": "5b15672d",
+          "computed": "5b15672d",
+          "ok": true
+        },
+        "payload_len": 145,
+        "data": {
+          "bitmap_hex": "ff80",
+          "is_awake": 1,
+          "bed_time": 1760469600,
+          "wakeup_time": 1760473200,
+          "sleep_quality": 80,
+          "v5_unknown_hex": "000000000000000000",
+          "bed_time2": 1760467800,
+          "wakeup_time2": 1760473200,
+          "hr": null,
+          "spo2": null,
+          "snore": null,
+          "skipped_bytes": 0,
+          "trailing_bytes": 0,
+          "packets": [
+            {
+              "type": 101,
+              "ts": 1760469600000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 4,
+              "payload_hex": "01020704"
+            },
+            {
+              "type": 10,
+              "ts": 1760470200000000000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 12,
+              "payload_hex": "780e4d005a003c1083105020"
+            },
+            {
+              "type": 11,
+              "ts": 1760470200000000000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 2,
+              "payload_hex": "0506"
+            },
+            {
+              "type": 10,
+              "ts": 1760470800000000999,
+              "parity": 0,
+              "header_len": 17,
+              "length": 5,
+              "payload_hex": "6429320009"
+            },
+            {
+              "type": 10,
+              "ts": 1760471400000000000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 8,
+              "payload_hex": "0001000000280001"
+            }
+          ],
+          "stages": [],
+          "summaries": [],
+          "rr": [],
+          "respiratory": [
+            {
+              "ts": 1760469750,
+              "brpm": 14
+            },
+            {
+              "ts": 1760470050,
+              "brpm": 16
+            },
+            {
+              "ts": 1760471000,
+              "brpm": 1
+            },
+            {
+              "ts": 1760471200,
+              "brpm": 40
+            }
+          ],
+          "sleep_spans": []
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep details v6 (Band 10 Pro shape): 3-byte bitmap, 24 unknown bytes, u16 snore, night sent twice",
+      "output": {
+        "file_id": {
+          "hex": "1076cd6a0c0621",
+          "ts": 1791850000,
+          "iso_utc": "2026-10-13T00:06:40Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2026-10-13",
+          "version": 6,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "sleep_details",
+        "pad": 0,
+        "crc": {
+          "stored": "b0f29b11",
+          "computed": "b0f29b11",
+          "ok": true
+        },
+        "payload_len": 331,
+        "data": {
+          "bitmap_hex": "dffffc",
+          "is_awake": 1,
+          "bed_time": 1791850000,
+          "wakeup_time": 1791860800,
+          "sleep_quality": 0,
+          "v5_unknown_hex": "4efc0300002c2e0000",
+          "bed_time2": 1791848980,
+          "wakeup_time2": 1791860800,
+          "v6_unknown_hex": "202122232425262728292a2b2c2d2e2f3031323334353637",
+          "hr": {
+            "unit": 60,
+            "count": 5,
+            "first_ts": 1791850180,
+            "values": [
+              62,
+              0,
+              0,
+              64,
+              0
+            ]
+          },
+          "spo2": {
+            "unit": 60,
+            "count": 5,
+            "first_ts": 1791850180,
+            "values": [
+              0,
+              0,
+              96,
+              0,
+              97
+            ]
+          },
+          "snore": {
+            "unit": 600,
+            "count": 2,
+            "first_ts": 1791850720,
+            "values": [
+              57,
+              45
+            ]
+          },
+          "skipped_bytes": 0,
+          "trailing_bytes": 0,
+          "packets": [
+            {
+              "type": 101,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "length": 4,
+              "payload_hex": "01030120"
+            },
+            {
+              "type": 19,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 20,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "length": 0,
+              "payload_hex": ""
+            },
+            {
+              "type": 18,
+              "ts": 1791849000000000000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 2,
+              "ts": 1791850000000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 0
+            },
+            {
+              "type": 3,
+              "ts": 1791857200000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 16,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 13
+            },
+            {
+              "type": 17,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 8
+            },
+            {
+              "type": 3,
+              "ts": 1791860800000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 6
+            },
+            {
+              "type": 16,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 13
+            },
+            {
+              "type": 17,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 14
+            }
+          ],
+          "stages": [
+            {
+              "ts": 1791850000,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 60
+            },
+            {
+              "ts": 1791853600,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791854500,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 5
+            },
+            {
+              "ts": 1791854800,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 20
+            },
+            {
+              "ts": 1791850000,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 60
+            },
+            {
+              "ts": 1791853600,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791854500,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 5
+            },
+            {
+              "ts": 1791854800,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 35
+            },
+            {
+              "ts": 1791856900,
+              "stage": "awake",
+              "raw": 0,
+              "duration_min": 20
+            },
+            {
+              "ts": 1791858100,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791859000,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 10
+            }
+          ],
+          "summaries": [
+            {
+              "ts": 1791850000,
+              "sleep_index": 1,
+              "wake_count": 0,
+              "sleep_min": 100,
+              "awake_min": 0,
+              "light_min": 80,
+              "rem_min": 5,
+              "deep_min": 15,
+              "flags": 21,
+              "unknown_min": 0
+            },
+            {
+              "ts": 1791850000,
+              "sleep_index": 1,
+              "wake_count": 1,
+              "sleep_min": 160,
+              "awake_min": 20,
+              "light_min": 115,
+              "rem_min": 15,
+              "deep_min": 30,
+              "flags": 22,
+              "unknown_min": 0
+            }
+          ],
+          "rr": [],
+          "respiratory": [],
+          "sleep_spans": [
+            [
+              1791850000,
+              1791857200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep details v6, snore bit set but no snore block: blocks dropped, stream kept",
+      "output": {
+        "file_id": {
+          "hex": "1076cd6a0c0621",
+          "ts": 1791850000,
+          "iso_utc": "2026-10-13T00:06:40Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2026-10-13",
+          "version": 6,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "sleep_details",
+        "pad": 0,
+        "crc": {
+          "stored": "45a6a502",
+          "computed": "45a6a502",
+          "ok": true
+        },
+        "payload_len": 319,
+        "data": {
+          "bitmap_hex": "dffffc",
+          "is_awake": 1,
+          "bed_time": 1791850000,
+          "wakeup_time": 1791860800,
+          "sleep_quality": 0,
+          "v5_unknown_hex": "4efc0300002c2e0000",
+          "bed_time2": 1791848980,
+          "wakeup_time2": 1791860800,
+          "v6_unknown_hex": "202122232425262728292a2b2c2d2e2f3031323334353637",
+          "hr": null,
+          "spo2": null,
+          "snore": null,
+          "blocks_error": "need 2 byte(s) at offset 318, 1 left",
+          "skipped_bytes": 26,
+          "trailing_bytes": 0,
+          "packets": [
+            {
+              "type": 101,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "length": 4,
+              "payload_hex": "01030120"
+            },
+            {
+              "type": 19,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 20,
+              "ts": 1791850000000,
+              "parity": 1,
+              "header_len": 17,
+              "length": 0,
+              "payload_hex": ""
+            },
+            {
+              "type": 18,
+              "ts": 1791849000000000000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 2,
+              "ts": 1791850000000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 0
+            },
+            {
+              "type": 3,
+              "ts": 1791857200000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 1
+            },
+            {
+              "type": 16,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 13
+            },
+            {
+              "type": 17,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 8
+            },
+            {
+              "type": 3,
+              "ts": 1791860800000,
+              "parity": 0,
+              "header_len": 17,
+              "flags": 6
+            },
+            {
+              "type": 16,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 13
+            },
+            {
+              "type": 17,
+              "ts": 1791850000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 14
+            }
+          ],
+          "stages": [
+            {
+              "ts": 1791850000,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 60
+            },
+            {
+              "ts": 1791853600,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791854500,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 5
+            },
+            {
+              "ts": 1791854800,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 20
+            },
+            {
+              "ts": 1791850000,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 60
+            },
+            {
+              "ts": 1791853600,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791854500,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 5
+            },
+            {
+              "ts": 1791854800,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 35
+            },
+            {
+              "ts": 1791856900,
+              "stage": "awake",
+              "raw": 0,
+              "duration_min": 20
+            },
+            {
+              "ts": 1791858100,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 15
+            },
+            {
+              "ts": 1791859000,
+              "stage": "rem",
+              "raw": 3,
+              "duration_min": 10
+            }
+          ],
+          "summaries": [
+            {
+              "ts": 1791850000,
+              "sleep_index": 1,
+              "wake_count": 0,
+              "sleep_min": 100,
+              "awake_min": 0,
+              "light_min": 80,
+              "rem_min": 5,
+              "deep_min": 15,
+              "flags": 21,
+              "unknown_min": 0
+            },
+            {
+              "ts": 1791850000,
+              "sleep_index": 1,
+              "wake_count": 1,
+              "sleep_min": 160,
+              "awake_min": 20,
+              "light_min": 115,
+              "rem_min": 15,
+              "deep_min": 30,
+              "flags": 22,
+              "unknown_min": 0
+            }
+          ],
+          "rr": [],
+          "respiratory": [],
+          "sleep_spans": [
+            [
+              1791850000,
+              1791857200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep details v2 (DETAILS), empty HR block, two stages",
+      "output": {
+        "file_id": {
+          "hex": "6044ed680c0220",
+          "ts": 1760380000,
+          "iso_utc": "2025-10-13T18:26:40Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-13",
+          "version": 2,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "sleep_details",
+        "pad": 0,
+        "crc": {
+          "stored": "3930a1ec",
+          "computed": "3930a1ec",
+          "ok": true
+        },
+        "payload_len": 35,
+        "data": {
+          "bitmap_hex": "f0",
+          "is_awake": 0,
+          "bed_time": 1760380000,
+          "wakeup_time": 1760386600,
+          "sleep_quality": null,
+          "hr": {
+            "unit": 60,
+            "count": 0,
+            "first_ts": null,
+            "values": []
+          },
+          "spo2": null,
+          "snore": null,
+          "skipped_bytes": 0,
+          "trailing_bytes": 0,
+          "packets": [
+            {
+              "type": 17,
+              "ts": 1760380000,
+              "parity": 0,
+              "header_len": 17,
+              "length": 4
+            }
+          ],
+          "stages": [
+            {
+              "ts": 1760380000,
+              "stage": "deep",
+              "raw": 2,
+              "duration_min": 50
+            },
+            {
+              "ts": 1760383000,
+              "stage": "light",
+              "raw": 1,
+              "duration_min": 60
+            }
+          ],
+          "summaries": [],
+          "rr": [],
+          "respiratory": [],
+          "sleep_spans": []
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep stages v2, five phase changes",
+      "output": {
+        "file_id": {
+          "hex": "706bed680c020c",
+          "ts": 1760390000,
+          "iso_utc": "2025-10-13T21:13:20Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 2,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 3,
+          "subtype_name": "sleep_stages",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "sleep_stages",
+        "pad": 0,
+        "crc": {
+          "stored": "20c9b6fe",
+          "computed": "20c9b6fe",
+          "ok": true
+        },
+        "payload_len": 54,
+        "data": {
+          "unknown1_hex": "ffff1000050300",
+          "total_min": 420,
+          "bed_time": 1760390000,
+          "wakeup_time": 1760415200,
+          "unknown2_hex": "0a0100",
+          "deep_min": 90,
+          "light_min": 240,
+          "rem_min": 70,
+          "awake_min": 20,
+          "no_data": false,
+          "unknown3": 7,
+          "stages": [
+            {
+              "ts": 1760390000,
+              "stage": "light",
+              "raw": 3
+            },
+            {
+              "ts": 1760393600,
+              "stage": "deep",
+              "raw": 2
+            },
+            {
+              "ts": 1760399000,
+              "stage": "rem",
+              "raw": 4
+            },
+            {
+              "ts": 1760400800,
+              "stage": "light",
+              "raw": 3
+            },
+            {
+              "ts": 1760415000,
+              "stage": "awake",
+              "raw": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "sleep stages v2 with no data (bed time 0)",
+      "output": {
+        "file_id": {
+          "hex": "706bed680c020c",
+          "ts": 1760390000,
+          "iso_utc": "2025-10-13T21:13:20Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 2,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 3,
+          "subtype_name": "sleep_stages",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "sleep_stages",
+        "pad": 0,
+        "crc": {
+          "stored": "4c2952e8",
+          "computed": "4c2952e8",
+          "ok": true
+        },
+        "payload_len": 29,
+        "data": {
+          "unknown1_hex": "ffff1000050300",
+          "total_min": 0,
+          "bed_time": 0,
+          "wakeup_time": 0,
+          "unknown2_hex": "0a0100",
+          "deep_min": 90,
+          "light_min": 240,
+          "rem_min": 70,
+          "awake_min": 20,
+          "no_data": true,
+          "unknown3": 7,
+          "stages": []
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "daily summary v5 ending after slot 29 (Band 10 Pro), slots 30-31 absent",
+      "output": {
+        "file_id": {
+          "hex": "504acd6a0c0501",
+          "ts": 1791838800,
+          "iso_utc": "2026-10-12T21:00:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2026-10-13",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 1,
+          "detail_name": "summary"
+        },
+        "kind": "daily_summary",
+        "pad": 0,
+        "crc": {
+          "stored": "5ade7781",
+          "computed": "5ade7781",
+          "ok": true
+        },
+        "payload_len": 57,
+        "data": {
+          "bitmap_hex": "fffffffc",
+          "steps": 12345,
+          "active_calories": 250,
+          "hr_resting": 60,
+          "hr_max": 180,
+          "hr_max_ts": 1700001000,
+          "hr_min": 55,
+          "hr_min_ts": 1700002000,
+          "hr_avg": 80,
+          "stress_avg": 40,
+          "stress_max": 90,
+          "stress_min": 10,
+          "standing": 65793,
+          "calories": 2200,
+          "recovery_hours": 480,
+          "spo2_max": 99,
+          "spo2_max_ts": 1700003000,
+          "spo2_min": 92,
+          "spo2_min_ts": 1700004000,
+          "spo2_avg": 95,
+          "training_load_day": 130,
+          "training_load_week": 700,
+          "training_load_level": 2,
+          "vitality_light": 5,
+          "vitality_moderate": 25,
+          "vitality_high": 40,
+          "vitality_current": 280,
+          "standing_hours": [
+            0,
+            8,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "manual samples v2 (records from the ManualSamplesParser source comment)",
+      "output": {
+        "file_id": {
+          "hex": "0090a965040218",
+          "ts": 1705611264,
+          "iso_utc": "2024-01-18T20:54:24Z",
+          "tz_quarters": 4,
+          "utc_offset_min": 60,
+          "local_date": "2024-01-18",
+          "version": 2,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 6,
+          "subtype_name": "manual_samples",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        "kind": "manual_samples",
+        "pad": 0,
+        "crc": {
+          "stored": "63a8f524",
+          "computed": "63a8f524",
+          "ok": true
+        },
+        "payload_len": 36,
+        "data": {
+          "samples": [
+            {
+              "ts": 1705611402,
+              "type": 18,
+              "type_name": "spo2",
+              "value": 99
+            },
+            {
+              "ts": 1705613462,
+              "type": 19,
+              "type_name": "stress",
+              "value": 28
+            },
+            {
+              "ts": 1705614567,
+              "type": 68,
+              "type_name": "temperature",
+              "value": 3674,
+              "celsius": 36.74,
+              "high16": 0
+            },
+            {
+              "ts": 1705615218,
+              "type": 68,
+              "type_name": "temperature",
+              "value": 3673,
+              "celsius": 36.73,
+              "high16": 0
+            }
+          ],
+          "zero_value_records": 1
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "CRC-32 check value of '123456789'",
+      "output": "cbf43926"
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "reassemble real TREADMILL_V9_21JUN from 3 chunks",
+      "output": {
+        "file_hex": "5820386a08098d00fffc7f900e205820386a8726386a28060000a00a0000c0007201000094050000900c0000b40087a5643333f33f0200000020000000000070000000fc020000740100003a010000e80028060000000000000103000000580200002c01881300004a0100000000c8410000a00a00001c00010000000000000f0000000000000000000000000003000087a56403507a00b40085d2c64008ac1c415820386a8726386a0000000028060000280600000000000000000000c0000000a00a0000900c00004302000072010000000000000000000000000000030000000000000000000000000000000000000070000000fc020000740100003a010000000002013333f33f00000000000000000f001c00200000000000000000000000000000000001a88c364491",
+        "parsed": {
+          "file_id": {
+            "hex": "5820386a08098d",
+            "ts": 1782063192,
+            "iso_utc": "2026-06-21T17:33:12Z",
+            "tz_quarters": 8,
+            "utc_offset_min": 120,
+            "local_date": "2026-06-21",
+            "version": 9,
+            "type": 1,
+            "type_name": "sports",
+            "subtype": 3,
+            "subtype_name": "treadmill",
+            "detail": 1,
+            "detail_name": "summary"
+          },
+          "kind": "workout_summary",
+          "pad": 0,
+          "crc": {
+            "stored": "9144368c",
+            "computed": "9144368c",
+            "ok": true
+          },
+          "payload_len": 288,
+          "data": {
+            "start": 1782063192,
+            "end": 1782064775,
+            "active_s": 1576,
+            "distance_m": 2720,
+            "calories": 192,
+            "pace_max": 370,
+            "pace_min": 1428,
+            "steps": 3216,
+            "cadence_max": 180,
+            "hr_avg": 135,
+            "hr_max": 165,
+            "hr_min": 100,
+            "te_aerobic": 1.9,
+            "recovery_h": 32,
+            "zone_extreme_s": 0,
+            "zone_anaerobic_s": 112,
+            "zone_aerobic_s": 764,
+            "zone_fat_burn_s": 372,
+            "zone_warm_up_s": 314,
+            "load": 28,
+            "vitality": 15,
+            "sport": "treadmill"
+          }
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "flipped bit in chunk 2 fails the CRC",
+      "output": {
+        "error_class": "crc"
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "chunk 3 before chunk 2 is rejected",
+      "output": {
+        "error_class": "sequence"
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "single-chunk file (total 1)",
+      "output": {
+        "file_hex": "5068ed680c011800ff706bed680262bd8a4857",
+        "parsed": {
+          "file_id": {
+            "hex": "5068ed680c0118",
+            "ts": 1760389200,
+            "iso_utc": "2025-10-13T21:00:00Z",
+            "tz_quarters": 12,
+            "utc_offset_min": 180,
+            "local_date": "2025-10-14",
+            "version": 1,
+            "type": 0,
+            "type_name": "activity",
+            "subtype": 6,
+            "subtype_name": "manual_samples",
+            "detail": 0,
+            "detail_name": "details"
+          },
+          "kind": "manual_samples",
+          "pad": 0,
+          "crc": {
+            "stored": "57488abd",
+            "computed": "57488abd",
+            "ok": true
+          },
+          "payload_len": 7,
+          "data": {
+            "samples": [
+              {
+                "ts": 1760390000,
+                "type": 18,
+                "type_name": "spo2",
+                "value": 98
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "id list drops the all-zero placeholder",
+      "output": [
+        {
+          "hex": "5068ed680c0400",
+          "ts": 1760389200,
+          "iso_utc": "2025-10-13T21:00:00Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-14",
+          "version": 4,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 0,
+          "subtype_name": "daily",
+          "detail": 0,
+          "detail_name": "details"
+        },
+        {
+          "hex": "ec67ed680c0521",
+          "ts": 1760389100,
+          "iso_utc": "2025-10-13T20:58:20Z",
+          "tz_quarters": 12,
+          "utc_offset_min": 180,
+          "local_date": "2025-10-13",
+          "version": 5,
+          "type": 0,
+          "type_name": "activity",
+          "subtype": 8,
+          "subtype_name": "sleep",
+          "detail": 1,
+          "detail_name": "summary"
+        }
+      ]
+    },
+    {
+      "fixture": "synthetic.json",
+      "name": "fetch order: time first, then summary < details < gps",
+      "output": [
+        "ec67ed680c0521",
+        "5068ed680c0401",
+        "5068ed680c0400",
+        "5068ed680c0402"
+      ]
+    }
+  ]
+}
