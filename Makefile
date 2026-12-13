@@ -1,11 +1,12 @@
-.PHONY: harness test test-ui coverage ci
+.PHONY: harness test test-ui coverage ci hooks
 
 # The upstream standalone test programs (ios/tests/), then a check that the Python-generated test
-# fixtures are fresh, then the coverage gate's own tests. Exit 0 = all pass.
+# fixtures are fresh, then the coverage gate's own tests, then the commit hook's test. Exit 0 = all pass.
 harness:
 	bash scripts/run-harnesses.sh
 	bash scripts/check-fixtures-fresh.sh
 	python3 -m unittest discover -s scripts -p 'test_*.py'
+	sh scripts/hooks/test-pre-commit.sh
 
 # Simulator for the XCTest targets; override with `make test SIM='platform=iOS Simulator,name=iPhone 17'`.
 SIM ?= platform=iOS Simulator,name=iPhone 18 Pro
@@ -28,3 +29,8 @@ coverage: test
 
 # What CI runs on every push (the UI plan runs separately: `make test-ui`).
 ci: harness coverage
+
+# Installs the pre-commit hook that keeps real band recordings (ios/FreebandTests/LocalRecordings/) out of
+# commits. A symlink in .git/hooks, so a global core.hooksPath chain still runs it.
+hooks:
+	sh scripts/install-hooks.sh

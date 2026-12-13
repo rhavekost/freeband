@@ -1,0 +1,28 @@
+#!/bin/sh
+# Blocks a commit that stages anything under ios/FreebandTests/LocalRecordings/ except README.md.
+# That folder holds the maintainer's own band files (health data); .gitignore keeps them out, and
+# this catches a force-add (`git add -f`). Install with `make hooks`.
+#
+# Reads the staged paths (added, copied, modified, renamed) and exits 1 if any is an offender.
+set -u
+
+dir='ios/FreebandTests/LocalRecordings/'
+
+# Prints each staged path under the folder that is not the README.
+offending_paths() {
+    git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n' | while IFS= read -r path; do
+        case "$path" in
+            "${dir}README.md") ;;
+            "${dir}"*) printf '%s\n' "$path" ;;
+        esac
+    done
+}
+
+offenders=$(offending_paths)
+if [ -n "$offenders" ]; then
+    printf 'pre-commit: refusing to commit %s\n' "$offenders" >&2
+    echo "pre-commit: ${dir} holds real band recordings (health data); only README.md may be committed." >&2
+    echo "pre-commit: unstage with: git rm --cached <path>" >&2
+    exit 1
+fi
+exit 0

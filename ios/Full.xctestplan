@@ -17,6 +17,10 @@
     ],
     "environmentVariableEntries": [
       {
+        "key": "FREEBAND_LOCAL_RECORDINGS",
+        "value": "$(SRCROOT)/FreebandTests/LocalRecordings"
+      },
+      {
         "key": "TZ",
         "value": "UTC"
       }
