@@ -12,7 +12,7 @@ protocol cross-check uses). Install the tools once: `brew install xcodegen uv`.
 
 | Command | What it runs |
 |---|---|
-| `make harness` | The ten upstream programs in `ios/tests/`, the fixture freshness check, the coverage gate's own Python tests, and the pre-commit hook's test. No simulator needed. |
+| `make harness` | The upstream-source manifest check, the ten upstream programs in `ios/tests/` with their counts compared to the committed ones, the fixture freshness check, the coverage gate's own Python tests, and the pre-commit hook's test. No simulator needed. |
 | `make test` | The `Unit` test plan (`FreebandTests` only) on an iOS simulator. About two minutes. Cmd-U in Xcode runs the same plan. |
 | `make test-ui` | The `Full` test plan: the unit tests plus the five UI smoke tests (`ios/FreebandUITests/SmokeTests.swift`, demo mode). |
 | `make coverage` | `make test`, then `scripts/coverage_gate.py` on the result bundle (`ios/build/Unit.xcresult`). Prints the per-layer table and exits 1 when an enforced layer is below its floor. |
@@ -98,8 +98,20 @@ Their checks are also **ported** into Swift Testing, so they run under `make tes
 
 The expected counts live in `ios/FreebandTests/Support/harness-counts.txt`, recorded from the upstream programs
 (`bash scripts/run-harnesses.sh --counts > ios/FreebandTests/Support/harness-counts.txt`; stdout carries only
-the `count <name> <n>` lines). A port that drops or adds an assertion fails on the count. When upstream changes a
-program, `make harness` shows it first; re-record the counts and re-port the change.
+the `count <name> <n>` lines). A port that drops or adds an assertion fails on the count.
+
+Two checks in `make harness` catch a port that went stale after an upstream merge:
+
+- `scripts/check-upstream-sources.sh` compares `ios/FreebandTests/Support/upstream-sources.sha256` (SHA-256
+  of every upstream `main.swift` a port was copied from, the migration models, and the two Python oracles
+  `check_vectors.py` and `activity_ref.py`) with the files now. It fails with `CHANGED <file>`.
+- `scripts/run-harnesses.sh --check-parity` runs the programs once and compares the counts of the six
+  exact-parity ones (protocol, activity, ingest, store, analytics, keystore) with `harness-counts.txt`. It fails
+  with `DRIFT <name>`. The other four counts are group counts the ports do not match one for one.
+
+On either failure: re-port the change into `ios/FreebandTests/`, regenerate the counts and the oracles
+(`scripts/check-fixtures-fresh.sh` names the command), then run `bash scripts/check-upstream-sources.sh --update`
+and commit the manifest with the port.
 
 New behaviour tests (the `*Tests.swift` files that are not harness ports) are plain Swift Testing, use
 `@testable import Freeband`, and touch only their own layer.

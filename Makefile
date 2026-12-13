@@ -1,9 +1,12 @@
 .PHONY: harness test test-ui coverage ci hooks
 
-# The upstream standalone test programs (ios/tests/), then a check that the Python-generated test
-# fixtures are fresh, then the coverage gate's own tests, then the commit hook's test. Exit 0 = all pass.
+# A check that the upstream sources the Swift ports were copied from are unchanged (manifest), the upstream
+# standalone test programs (ios/tests/) with their counts compared to the committed ones (port parity),
+# a check that the Python-generated test fixtures are fresh, the coverage gate's own tests, then the commit
+# hook's test. Exit 0 = all pass.
 harness:
-	bash scripts/run-harnesses.sh
+	bash scripts/check-upstream-sources.sh
+	bash scripts/run-harnesses.sh --check-parity
 	bash scripts/check-fixtures-fresh.sh
 	python3 -m unittest discover -s scripts -p 'test_*.py'
 	sh scripts/hooks/test-pre-commit.sh

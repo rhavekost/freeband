@@ -4,8 +4,15 @@
 #   scripts/run-harnesses.sh           run all, print "PASS <name>" / "FAIL <name>", exit 1 on any failure
 #   scripts/run-harnesses.sh --counts  same, but PASS/FAIL lines go to stderr and stdout carries only
 #                                      "count <name> <n>" lines, so it can be redirected into a file
+#   scripts/run-harnesses.sh --check-parity
+#                                      run all (PASS/FAIL as usual), then compare the counts of the six
+#                                      exact-parity programs (protocol, activity, ingest, store, analytics,
+#                                      keystore) with ios/FreebandTests/Support/harness-counts.txt, from the
+#                                      same run; exit 1 and say what to do when one differs. The other four
+#                                      counts are group counts the Swift ports do not match one for one.
 #
 # Environment: HARNESS_LOGS=<dir> keeps each program's output as <dir>/<name>.out (default: discarded).
+#              HARNESS_COUNTS_FILE=<file> makes --check-parity compare against another counts file.
 #
 # Pass/fail comes from exit status only (pipefail covers the protocol pipeline and the tee in
 # activity). Each program fails with a non-zero status (explicit exit(1), sys.exit(1) or a
@@ -30,7 +37,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 WANT_COUNTS=0
-[ "${1:-}" = "--counts" ] && WANT_COUNTS=1
+CHECK_PARITY=0
+COUNTS_FILE=${HARNESS_COUNTS_FILE:-$ROOT/ios/FreebandTests/Support/harness-counts.txt}
+PARITY_NAMES="protocol activity ingest store analytics keystore"
+case "${1:-}" in
+    --counts) WANT_COUNTS=1 ;;
+    --check-parity) CHECK_PARITY=1 ;;
+esac
 
 T=$(mktemp -d "${TMPDIR:-/tmp}/freeband-harness.XXXXXX")
 trap 'rm -rf "$T"' EXIT
@@ -111,7 +124,7 @@ if [ "$failed" -ne 0 ]; then
     exit 1
 fi
 
-if [ "$WANT_COUNTS" -eq 1 ]; then
+print_counts() {
     n_ok() { grep -c '^OK' "$1" || true; }
     n_passed() { sed -n 's/.*[^0-9]\([0-9][0-9]*\) passed, [0-9][0-9]* failed.*/\1/p;s/^\([0-9][0-9]*\) passed, [0-9][0-9]* failed.*/\1/p' "$1" | tail -n 1; }
     n_cases() { sed -n 's#^\([0-9][0-9]*\)/[0-9][0-9]* cases passed.*#\1#p' "$1" | tail -n 1; }
@@ -125,4 +138,31 @@ if [ "$WANT_COUNTS" -eq 1 ]; then
     echo "count health-export-store 1"
     echo "count migration $(grep -c 'migration passed$' "$T/migration.out" || true)"
     echo "count background-refresh 1"
+}
+
+if [ "$WANT_COUNTS" -eq 1 ]; then
+    print_counts
+fi
+
+if [ "$CHECK_PARITY" -eq 1 ]; then
+    print_counts > "$T/counts.now"
+    drift=0
+    count_of() { awk -v n="$2" '$1 == "count" && $2 == n { print $3 }' "$1"; }
+    for name in $PARITY_NAMES; do
+        want=$(count_of "$COUNTS_FILE" "$name")
+        got=$(count_of "$T/counts.now" "$name")
+        if [ "$want" = "$got" ] && [ -n "$got" ]; then
+            echo "parity ok $name ($got)"
+        else
+            echo "DRIFT $name: the upstream program now reports ${got:-nothing}; the committed count is ${want:-missing}" >&2
+            drift=1
+        fi
+    done
+    if [ "$drift" -ne 0 ]; then
+        echo "  The upstream program (ios/tests/) changed, so its Swift port may be stale. Re-port the change into" >&2
+        echo "  ios/FreebandTests/, then record the counts again:" >&2
+        echo "    bash scripts/run-harnesses.sh --counts > ios/FreebandTests/Support/harness-counts.txt" >&2
+        echo "  and update the source manifest: bash scripts/check-upstream-sources.sh --update" >&2
+        exit 1
+    fi
 fi
