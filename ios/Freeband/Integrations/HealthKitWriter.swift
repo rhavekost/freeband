@@ -19,7 +19,8 @@ struct HealthKitWriter: HealthKitWriting {
     private let store = HKHealthStore()
     var available: Bool { HKHealthStore.isHealthDataAvailable() }
 
-    private func type(_ kind: HealthExportKind) -> HKSampleType {
+    // Internal, not private, so the unit tests can assert on it without touching the HealthKit store.
+    func type(_ kind: HealthExportKind) -> HKSampleType {
         switch kind {
         case .steps: HKQuantityType(.stepCount)
         case .activeEnergy: HKQuantityType(.activeEnergyBurned)
@@ -45,7 +46,8 @@ struct HealthKitWriter: HealthKitWriting {
         try await store.save(writes.map { try object($0.sample, version: $0.version) })
     }
 
-    private func object(_ sample: HealthExportSample, version: Int) throws -> HKSample {
+    // Internal, not private: the unit tests assert on the sample it builds (no store call).
+    func object(_ sample: HealthExportSample, version: Int) throws -> HKSample {
         guard version > 0, sample.start <= sample.end else { throw WriterError.invalidSample }
         let metadata: [String: Any] = [HKMetadataKeySyncIdentifier: sample.identifier,
                                        HKMetadataKeySyncVersion: version]

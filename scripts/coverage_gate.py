@@ -84,10 +84,13 @@ def tally(files, floors):
     totals["Overall"] = [0, 0, 0]
     others = []
     for f in files:
-        relative = relative_path(f["path"], floors["sourceRoot"]) or f["path"]
-        name = layer_of(relative, floors["layers"]) or "Other"
+        relative = relative_path(f["path"], floors["sourceRoot"])
+        # A file outside the source folder is shown by its name only: its absolute path would put
+        # the machine's home folder into CI logs.
+        shown = relative if relative is not None else pathlib.PurePosixPath(f["path"]).name
+        name = (layer_of(relative, floors["layers"]) if relative is not None else None) or "Other"
         if name == "Other":
-            others.append((relative, f["coveredLines"], f["executableLines"]))
+            others.append((shown, f["coveredLines"], f["executableLines"]))
         for key in (name, "Overall"):
             totals[key][0] += f["coveredLines"]
             totals[key][1] += f["executableLines"]

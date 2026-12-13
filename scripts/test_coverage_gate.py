@@ -102,6 +102,16 @@ class CoverageGateTests(unittest.TestCase):
         self.assertIn("not enforced", other)
         self.assertIn("Views/TodayView.swift", out)
 
+    def test_file_outside_the_source_folder_is_listed_by_name_only(self):
+        report = sample()
+        for target in report["targets"]:
+            if target["name"] == "Freeband.app":
+                target["files"].append({"path": "/Users/someone/Library/Gen/Derived.swift", "name": "Derived.swift",
+                                        "coveredLines": 1, "executableLines": 2, "lineCoverage": 0.5})
+        _, out = run_gate(report)
+        self.assertIn("Derived.swift  1/2", out)
+        self.assertNotIn("/Users/", out)
+
     def test_overall_is_reported_not_enforced(self):
         _, out = run_gate(sample())
         overall = next(l for l in out.splitlines() if l.startswith("Overall"))
