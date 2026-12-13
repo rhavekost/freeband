@@ -153,9 +153,10 @@ folder's `README.md`.
 ## Known issues pinned with `withKnownIssue`
 
 A test that wraps an expectation in `withKnownIssue("<why>") { ... }` passes while the bug exists and records it
-as a known issue. Current ones, in `ios/FreebandTests/HealthExport/HealthKitMappingTests.swift`
-(`offMinuteSleepStagesStayContiguousInHealth`): `IngestMapper.sleepDraft(stages:)` rounds stage minutes, so
-off-minute phase changes overlap in Apple Health and the last stage can be dropped.
+as a known issue. There are none at the moment. The last one, off-minute sleep phase changes overlapping in
+Apple Health (`HealthKitMappingTests.offMinuteSleepStagesStayContiguousInHealth`), was fixed in
+`HealthExportMapping.sleep`; `SleepExportTimelineTests` covers the sleep timeline Health gets, including random
+nights in the shapes the band's files take.
 
 When the bug is fixed, Swift Testing reports `withKnownIssue` blocks that no longer record an issue as a
 failure, which is the signal to **remove the `withKnownIssue` wrapper and keep the plain `#expect`**, so the

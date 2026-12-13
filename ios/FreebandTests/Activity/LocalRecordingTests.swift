@@ -39,14 +39,17 @@ struct LocalRecordingTests {
         for draft in drafts {
             #expect(draft.segments.contains { $0.stage.isSleep }, "\(recording.name): no deep, light or REM segment")
 
-            // No tolerance: the segments, and what Health export makes of them, must not overlap.
+            // A segment counts whole minutes, so it may run under a minute into the next change (Health
+            // export trims that); a minute or more means two of the file's packets overlap.
             let ordered = draft.segments.sorted { $0.start < $1.start }
             for (earlier, later) in zip(ordered, ordered.dropFirst()) {
-                #expect(earlier.end <= later.start, "\(recording.name): segments overlap at \(later.start)")
+                #expect(earlier.end.timeIntervalSince(later.start) < 60,
+                        "\(recording.name): segments overlap by a minute or more at \(later.start)")
             }
+            // No tolerance for what reaches Health.
             let export = SleepExportCheck(draft)
             #expect(export.overlaps.isEmpty, "\(recording.name): Health export samples overlap at \(export.overlaps)")
-            #expect(export.dropped == 0, "\(recording.name): Health export drops \(export.dropped) segment(s), e.g. one ending after wake time")
+            #expect(export.dropped == 0, "\(recording.name): Health export drops \(export.dropped) stage(s) that begin during the night")
         }
     }
 }

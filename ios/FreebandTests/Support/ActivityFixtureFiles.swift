@@ -46,10 +46,16 @@ enum ActivityFixtureFiles {
     /// all lie within three days of it) move by a whole number of days so the file's id falls on `day`
     /// (UTC) at the same time of day; the closing CRC is recomputed. For a long history built from one fixture.
     static func shifted(_ data: Data, toDayOf day: Date) -> Data {
+        let base = (0 ..< 4).reduce(Int64(0)) { $0 | Int64(data[data.startIndex + $1]) << (8 * Int64($1)) }
+        return shifted(data, bySeconds: (Int64(day.timeIntervalSince1970) / 86_400 - base / 86_400) * 86_400)
+    }
+
+    /// The same file with its id and every timestamp inside it (all within three days of the id's) moved by
+    /// `delta` seconds; the closing CRC is recomputed. A different id, so it is stored as another file.
+    static func shifted(_ data: Data, bySeconds delta: Int64) -> Data {
         var bytes = Array(data.dropLast(4))
         func word(_ i: Int) -> Int64 { (0 ..< 4).reduce(0) { $0 | Int64(bytes[i + $1]) << (8 * Int64($1)) } }
         let base = word(0)
-        let delta = (Int64(day.timeIntervalSince1970) / 86_400 - base / 86_400) * 86_400
         var i = 0
         while i + 4 <= bytes.count {
             if abs(word(i) - base) < 3 * 86_400 {

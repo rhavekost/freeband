@@ -24,18 +24,58 @@ enum HealthExportMapping {
         return samples
     }
 
+    /// Shortest sleep sample written; anything shorter after trimming is left out.
+    static let minimumSleepSample: TimeInterval = 1
+
+    /// One night's stages as Health samples, one per stage, in time order, none overlapping and all
+    /// between bed time and wake time.
+    ///
+    /// A segment counts whole minutes, but the band's phase changes, bed time and wake time are to the
+    /// second and its files do not line them up: a stage rounded up runs into the next change or past wake
+    /// time, the first change can come before bed time (the band's bed time is when sleep really began),
+    /// and two packets of one night may overlap ([UNVERIFIED]: repeats with the same packet time are
+    /// measured and already removed by the parser; packets with different times overlapping are not). So a
+    /// sample starts at the later of its change and bed time, and ends at the earliest of its own end, the
+    /// next change and wake time: the later change wins. A stage rounded down ends up to half a minute
+    /// before the next change, which leaves that gap in Health.
+    /// Stages Health has no sample for (unknown, not asleep) still end the stage before them. Of two
+    /// changes at the same second the later one in `segments` is kept.
     static func sleep(_ segments: [StageSegment], bed: Date, wake: Date,
                       namespace: UUID, eligible: Bool) -> [HealthExportSample] {
         guard eligible, bed < wake else { return [] }
+        let ordered = segments.filter { $0.minutes > 0 }.sorted { $0.start < $1.start }  // stable
         var result: [HealthExportSample] = []
-        for segment in segments {
-            guard segment.minutes > 0, segment.start >= bed, segment.end <= wake,
-                  segment.stage != .unknown, segment.stage != .notSleep else { continue }
-            result.append(.init(namespace: namespace, kind: .sleep, start: segment.start,
-                                end: segment.end, value: Int(segment.stage.rawValue)))
+        for (index, segment) in ordered.enumerated() {
+            let next = index + 1 < ordered.count ? ordered[index + 1].start : wake
+            guard next > segment.start, segment.stage != .unknown, segment.stage != .notSleep else { continue }
+            let start = max(segment.start, bed)
+            let end = min(segment.end, next, wake)
+            guard end.timeIntervalSince(start) >= minimumSleepSample else { continue }
+            result.append(.init(namespace: namespace, kind: .sleep, start: start, end: end,
+                                value: Int(segment.stage.rawValue)))
         }
         return result
     }
+
+    /// The timelines of several sleeps (a night and a nap that overlaps it, say) as one timeline Health
+    /// accepts. `sleeps` are in bed-time order, each from `sleep(...)`. An earlier sleep keeps its timeline
+    /// whole; a later one goes on where everything before it ends: a sample that starts earlier is moved to
+    /// start there, and one left shorter than `minimumSleepSample` is dropped. The result is in time order.
+    /// A later sleep's stages that fall in a gap of an earlier one (its not-asleep span, say) are dropped
+    /// too: "where everything before it ends" is the earlier sleep's last sample, not its coverage.
+    static func withoutOverlaps(_ sleeps: [[HealthExportSample]]) -> [HealthExportSample] {
+        var result: [HealthExportSample] = []
+        var reached = Date.distantPast
+        for sample in sleeps.flatMap({ $0.sorted { $0.start < $1.start } }) {
+            let start = max(sample.start, reached)
+            guard sample.end.timeIntervalSince(start) >= minimumSleepSample else { continue }
+            result.append(start == sample.start ? sample
+                          : .init(namespace: sample.namespace, kind: sample.kind, start: start, end: sample.end, value: sample.value))
+            reached = sample.end
+        }
+        return result
+    }
+
     /// SDNN in milliseconds, calculated from RR intervals rather than the nightly RMSSD.
     /// Require an independently placeable packet time; never invent a Health sample time.
     static func variability(_ segments: [RRSegment], bed: Date, wake: Date,

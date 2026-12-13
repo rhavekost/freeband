@@ -176,6 +176,70 @@ import Testing
                 "the rewritten night is not written again")
     }
 
+    // MARK: - A stages night whose rounded minutes overlap
+
+    /// Upstream's "sleep stages v2, five" fixture: a stage of 236.67 minutes is stored as 237, which reaches
+    /// 20 s into the next stage. Once one stored night did that, the whole band's export fell back to daily
+    /// totals: no sleep for any night, and no heart rate or oxygen from inside a sleep.
+    @Test func aStagesNightWithRoundedOverlapsStillExportsEverySleep() async throws {
+        let rig = try await Rig()
+        try await rig.receive(ActivityFixtureFiles.data("sleep stages v2, five"))
+        await rig.exportAll()
+
+        let bed = Date(timeIntervalSince1970: 1_760_390_000), wake = Date(timeIntervalSince1970: 1_760_415_200)
+        let sleep = rig.writer.saved.map(\.sample).filter { $0.kind == .sleep }.sorted { $0.start < $1.start }
+        let stagesNight = sleep.filter { $0.start >= bed && $0.end <= wake }
+        #expect(stagesNight.map { Int($0.end.timeIntervalSince(bed)) } == [3600, 9000, 10800, 25000, 25180])
+        #expect(sleep.contains { Self.nightAWindow.contains($0.start) && $0.start > wake }, "night A is exported too")
+        for (a, b) in zip(sleep, sleep.dropFirst()) { #expect(b.start >= a.end, "overlap at \(b.start)") }
+        #expect(rig.service.status?.contains("ambiguous") != true, "not the daily-totals fallback: \(rig.service.status ?? "")")
+    }
+
+    /// The stages night with the band's bed time 10 minutes after its first phase change (bed time is when
+    /// sleep really began, docs/ACTIVITY.md) and its wake time before its last stage's rounded end. Stored
+    /// stages outside bed..wake used to send the whole band to the fallback; Health now gets the night cut
+    /// to bed..wake.
+    @Test func aStagesNightReachingOutsideBedAndWakeIsCutToThem() async throws {
+        let bed = Date(timeIntervalSince1970: 1_760_390_000)
+        var night = try ActivityFixtureFiles.data("sleep stages v2, five")
+        // u32 LE bed time at byte 17 and wake time at byte 21 (file id, pad, then the stages header).
+        for (offset, value) in [(17, UInt32(1_760_390_600)), (21, UInt32(1_760_415_100))] {
+            for k in 0 ..< 4 { night = ActivityFixtureFiles.patched(night, at: offset + k, to: UInt8(truncatingIfNeeded: value >> (8 * UInt32(k)))) }
+        }
+        let rig = try await Rig()
+        try await rig.receive(night)
+        await rig.exportAll()
+
+        let sleep = rig.writer.saved.map(\.sample).filter { $0.kind == .sleep }.sorted { $0.start < $1.start }
+        let stagesNight = sleep.filter { $0.end <= bed.addingTimeInterval(25_200) && $0.start >= bed }
+        #expect(stagesNight.map { [Int($0.start.timeIntervalSince(bed)), Int($0.end.timeIntervalSince(bed))] }
+                == [[600, 3600], [3600, 9000], [9000, 10800], [10800, 25000], [25000, 25100]])
+        #expect(sleep.contains { Self.nightAWindow.contains($0.start) && $0.start > bed.addingTimeInterval(25_200) },
+                "night A is exported too")
+    }
+
+    /// The stages night and the same night 5 hours later: they overlap by 2 of their 7 hours, less than half,
+    /// so both are sleeps of their own (IngestMapper.sameSleep) and Health gets both, the later one starting
+    /// where the earlier one ends. Before, overlapping sleeps also sent the whole band to the fallback.
+    @Test func twoSleepsThatPartlyOverlapAreBothExportedWithoutOverlap() async throws {
+        let rig = try await Rig()
+        let night = try ActivityFixtureFiles.data("sleep stages v2, five")
+        try await rig.receive(night)
+        try await rig.receive(ActivityFixtureFiles.shifted(night, bySeconds: 5 * 3600))
+        await rig.exportAll()
+
+        let bed = Date(timeIntervalSince1970: 1_760_390_000)
+        let sleep = rig.writer.saved.map(\.sample).filter { $0.kind == .sleep }.sorted { $0.start < $1.start }
+        for (a, b) in zip(sleep, sleep.dropFirst()) { #expect(b.start >= a.end, "overlap at \(b.start)") }
+        let both = sleep.filter { $0.start >= bed && $0.end <= bed.addingTimeInterval(43_200) }
+        // First night as it is, to +25180 s; the second (stages at +18000, +21600, +27000, +28800, +43000 s)
+        // goes on from there: its first stage lies inside the first night, its second is cut to start at +25180.
+        #expect(both.map { [Int($0.start.timeIntervalSince(bed)), Int($0.end.timeIntervalSince(bed))] }
+                == [[0, 3600], [3600, 9000], [9000, 10800], [10800, 25000], [25000, 25180],
+                    [25180, 27000], [27000, 28800], [28800, 43000], [43000, 43180]])
+        #expect(rig.service.status?.contains("ambiguous") != true, "not the daily-totals fallback: \(rig.service.status ?? "")")
+    }
+
     // MARK: - A failed save
 
     @Test func failedSaveLeavesLedgerUnchanged() async throws {

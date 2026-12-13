@@ -461,11 +461,15 @@ private struct HealthExportSnapshot {
                   sleep.wakeTime == expected.wakeTime, sleep.isPrimary == primary[index],
                   StageSegment.unpack(sleep.stageTimeline) == expected.segments else { return nil }
         }
+        var sleepTimelines: [[HealthExportSample]] = []  // one per primary sleep, in bed-time order
         for sleep in storedSleeps where sleep.isPrimary {
             let stages = StageSegment.unpack(sleep.stageTimeline)
+            // Stages may start before bed time or run past the next change or wake time (whole minutes
+            // against second-precise changes); HealthExportMapping.sleep trims them to the night.
             guard sleep.stageTimeline.count % 7 == 0, sleep.bedTime < sleep.wakeTime,
-                  stages.allSatisfy({ $0.minutes > 0 && $0.start >= sleep.bedTime && $0.end <= sleep.wakeTime }) else { return nil }
-            result += HealthExportMapping.sleep(stages, bed: sleep.bedTime, wake: sleep.wakeTime, namespace: namespace, eligible: true)
+                  stages.allSatisfy({ $0.minutes > 0 }) else { return nil }
+            sleepTimelines.append(HealthExportMapping.sleep(stages, bed: sleep.bedTime, wake: sleep.wakeTime,
+                                                            namespace: namespace, eligible: true))
             // The source includes explicit start and interval for these observations. Check the
             // projection against the parsed source before exporting its timed series.
             guard let expected = expectedSleeps.first(where: { $0.sourceFileID == sleep.sourceFileID && $0.bedTime == sleep.bedTime }),
@@ -503,7 +507,10 @@ private struct HealthExportSnapshot {
             let sample = HealthExportSample(namespace: namespace, kind: .heartRate, start: observation.ts, end: observation.ts, value: observation.heartRate)
             if liveIDs.insert(sample.identifier).inserted { result.append(sample) }
         }
-        let sleepSamples = result.filter { $0.kind == .sleep }.sorted { $0.start < $1.start }
+        // Two sleeps that overlap by at most half the shorter one are both primary (IngestMapper.sameSleep);
+        // Health gets one timeline: the earlier sleep whole, the later one from where it ends.
+        let sleepSamples = HealthExportMapping.withoutOverlaps(sleepTimelines)
+        result += sleepSamples
         for index in sleepSamples.indices.dropFirst() where sleepSamples[index].start < sleepSamples[index - 1].end { return nil }
         guard Set(result.map(\.identifier)).count == result.count else { return nil }
         return result
