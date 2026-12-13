@@ -56,7 +56,7 @@ No iOS simulator runtime installed? Typecheck the whole app with `xcrun --sdk ip
 
 The simulator has no Bluetooth, so anything that talks to a band is tried on the maintainer's iPhone. The loop that worked (first used 2026-11-13):
 
-- **Install straight onto the phone**, without TestFlight: `cd ios && ~/bin/signing-run sh tools/device-install.sh <device name>`. It replaces the installed copy and keeps its data and the band's key. TestFlight (`tools/testflight.sh`) is for other people; its export step sometimes fails once with "No certificate for team ... found" and works when run again.
+- **Install straight onto the phone**, without TestFlight: `cd ios && sh tools/device-install.sh <device name>` (signs with the team in `project.yml` through the Apple ID signed in to Xcode). It replaces the installed copy and keeps its data and the band's key. TestFlight (`tools/testflight.sh`) is for other people; its export step sometimes fails once with "No certificate for team ... found" and works when run again.
 - **The log** is in memory on the phone: Band › Freeband settings › Diagnostics › share the log (AirDrop lands on the Mac's Desktop or in Downloads). It has the band's name in it: read it, don't paste it. Replies that are not understood yet are logged whole as hex.
 - **The database**, for what the band really sent: `sh ios/tools/device-pull.sh out/<date>/db <device name>` (development-signed copy only, phone unlocked). Decode a stored file with `ios/tests/activity/activity_ref.py parse`.
 - **Probes** (Diagnostics): "Probe the band" asks read-only Health commands and logs the answers (device names for the scripts: `sh ios/tools/device-find.sh`); "Ask the band how it pairs" sends the first step of a local bind and stops (`docs/BIND.md`).

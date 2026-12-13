@@ -1,6 +1,7 @@
 #!/bin/sh
 # Copies the app's database off an iPhone that runs a development-signed Freeband
-# (tools/device-install.sh), to look at what the band really sent.
+# (tools/device-install.sh), to look at what the band really sent. The app is the bundle ID in
+# project.yml; BUNDLE_ID=<id> pulls another one (dev.cobanov.freeband for upstream's app).
 #
 #   sh tools/device-pull.sh <folder> <device name>
 #
@@ -13,7 +14,8 @@
 set -e
 [ -n "$1" ] || { echo "usage: device-pull.sh <folder> <device name>" >&2; exit 1; }
 DEVICE=$(sh "$(dirname "$0")/device-find.sh" "$2")
+BUNDLE=${BUNDLE_ID:-$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' "$(dirname "$0")/../project.yml" | head -n 1)}
 mkdir -p "$1"
 xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
-  --domain-identifier dev.cobanov.freeband --source "Library/Application Support" --destination "$1" >/dev/null
+  --domain-identifier "$BUNDLE" --source "Library/Application Support" --destination "$1" >/dev/null
 ls "$1"

@@ -23,11 +23,14 @@ In the **old** app:
 
 Then install the fork. Do not run both apps against the same band while testing.
 
-## `device-pull.sh` still points at the old app
+## Installing and pulling with the scripts
 
-`ios/tools/device-pull.sh` copies from `dev.cobanov.freeband`, so it pulls the **old** app's database and only
-works with a development-signed copy of it (not TestFlight or App Store), phone unlocked. To pull the fork's
-database, change `--domain-identifier` to `com.kostlabs.freeband`. `ios/tools/device-install.sh` and
-`ios/tools/testflight.sh` also still name the old bundle ID and the old signing keychain; the fork's signing
-values are `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` in `ios/project.yml`. Update the scripts before
-using them for the fork.
+- `cd ios && sh tools/device-install.sh <device name>` builds and installs the fork. It signs with
+  `DEVELOPMENT_TEAM` from `ios/project.yml` through the Apple ID signed in to Xcode (Xcode > Settings >
+  Accounts), and opens the app by the bundle ID of what it built. The phone has to be paired with the Mac
+  (cable once, Trust, Developer Mode on).
+- `sh ios/tools/device-pull.sh <folder> <device name>` pulls the fork's database (the bundle ID in
+  `ios/project.yml`). `BUNDLE_ID=dev.cobanov.freeband` before it pulls the old app's instead. Either way it needs a
+  development-signed copy (not TestFlight or App Store) and an unlocked phone.
+- `ios/tools/testflight.sh` still names upstream's team, bundle ID and signing keychain. Update it before using
+  it for the fork.
