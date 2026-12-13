@@ -42,6 +42,27 @@ enum ActivityFixtureFiles {
         return Data(body + crc(of: body))
     }
 
+    /// The same file moved to another day: its timestamps (the id's and every one inside the body, which
+    /// all lie within three days of it) move by a whole number of days so the file's id falls on `day`
+    /// (UTC) at the same time of day; the closing CRC is recomputed. For a long history built from one fixture.
+    static func shifted(_ data: Data, toDayOf day: Date) -> Data {
+        var bytes = Array(data.dropLast(4))
+        func word(_ i: Int) -> Int64 { (0 ..< 4).reduce(0) { $0 | Int64(bytes[i + $1]) << (8 * Int64($1)) } }
+        let base = word(0)
+        let delta = (Int64(day.timeIntervalSince1970) / 86_400 - base / 86_400) * 86_400
+        var i = 0
+        while i + 4 <= bytes.count {
+            if abs(word(i) - base) < 3 * 86_400 {
+                let moved = word(i) + delta
+                for k in 0 ..< 4 { bytes[i + k] = UInt8(truncatingIfNeeded: moved >> (8 * Int64(k))) }
+                i += 4
+            } else {
+                i += 1
+            }
+        }
+        return Data(bytes + crc(of: bytes))
+    }
+
     /// Stores a file as the app does (`AppModel.storeActivityFile`): a new row, or the existing one
     /// reset to unparsed when the same file arrives again.
     static func store(_ data: Data, band: UUID, in context: ModelContext) throws {

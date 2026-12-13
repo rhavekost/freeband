@@ -16,6 +16,10 @@ final class AppModel: ObservableObject {
     let context: ModelContext
     let ingest: ActivityIngest
     let healthExport: HealthExportService
+    /// Where the app's settings live: `.standard`, a suite of its own in tests.
+    let defaults: UserDefaults
+    /// Where band keys live: the Keychain, a dictionary in tests.
+    let vault: any KeyVaulting
     @Published var dataDeletionError: String?
 
     /// Local midnight of the current day; changes at midnight and on clock/time-zone changes.
@@ -58,14 +62,20 @@ final class AppModel: ObservableObject {
     /// band that was out of reach gets it at the next sync.
     var sleepWriteBack: (bandID: UUID, wake: TimeInterval)?
 
-    init(context: ModelContext, isDemo: Bool = false) {
+    init(context: ModelContext, isDemo: Bool = false, defaults: UserDefaults = .standard,
+         vault: any KeyVaulting = KeychainVault(), healthWriter: any HealthKitWriting = HealthKitWriter(),
+         link: BandLink? = nil) {
         self.context = context
         self.isDemo = isDemo
+        self.defaults = defaults
+        self.vault = vault
+        monitoring = (defaults.dictionary(forKey: "monitoring") as? [String: Data]) ?? [:]
         // Only the real store's link may be relaunched by iOS for a held session; the demo has no band.
-        link = BandLink(restoresState: !isDemo)
+        let link = link ?? BandLink(restoresState: !isDemo)
+        self.link = link
         findPhoneAlert = isDemo ? nil : FindPhoneAlert()
         ingest = ActivityIngest(context: context)
-        healthExport = HealthExportService(context: context, demo: isDemo)
+        healthExport = HealthExportService(context: context, demo: isDemo, writer: healthWriter)
         healthExport.pause()
         link.onSample = { [weak self] id, draft in self?.record(id, draft) }
         link.onFinish = { [weak self] id, outcome in self?.sessionEnded(id, outcome) }
@@ -83,12 +93,12 @@ final class AppModel: ObservableObject {
         link.onFindPhone = { [weak self] id, ring in self?.findPhone(id, ring) }
         link.phoneLocation = { [weak self] in
             // A fix older than six hours says little about where the phone is now.
-            guard let self, UserDefaults.standard.bool(forKey: Self.shareLocationKey), let l = self.phoneLocation.last,
+            guard let self, defaults.bool(forKey: Self.shareLocationKey), let l = self.phoneLocation.last,
                   Date().timeIntervalSince(l.timestamp) < 6 * 3600 else { return nil }
             return (l.timestamp, l.coordinate.latitude, l.coordinate.longitude, l.verticalAccuracy >= 0 ? l.altitude : nil)
         }
         link.canAcknowledge = { [weak self] id, hex in
-            UserDefaults.standard.bool(forKey: Self.clearBandKey) && self?.blob(id, hex)?.parseStatus == ParseStatus.parsed.rawValue
+            defaults.bool(forKey: Self.clearBandKey) && self?.blob(id, hex)?.parseStatus == ParseStatus.parsed.rawValue
         }
         link.onMonitoring = { [weak self] id, setting, body in
             self?.monitoring["\(id.uuidString).\(setting.rawValue)"] = body
@@ -108,10 +118,13 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The diagnostics line for a key the Keychain refused to store.
+    static let keySaveFailure = "key not saved: the Keychain refused it"
+
     // MARK: band sessions
 
     func target(for band: Band) -> BandTarget? {
-        let keys = Vault.bandKeys(band.id)
+        let keys = vault.bandKeys(band.id)
         guard !keys.isEmpty else { return nil }
         return BandTarget(id: band.id, name: band.name, mac: band.mac, macSuffix: band.macSuffix,
                           keys: keys.map { BandKey(hex: $0).data })
@@ -144,8 +157,8 @@ final class AppModel: ObservableObject {
 
     /// Each setting as the band last returned it, keyed "<band id>.<GET subtype>". A change is
     /// built from these bytes, and the screen shows what the band answers afterwards.
-    @Published var monitoring = (UserDefaults.standard.dictionary(forKey: "monitoring") as? [String: Data]) ?? [:] {
-        didSet { if !isDemo { UserDefaults.standard.set(monitoring, forKey: "monitoring") } }
+    @Published var monitoring: [String: Data] {
+        didSet { if !isDemo { defaults.set(monitoring, forKey: "monitoring") } }
     }
 
     func monitoring(_ band: Band, _ setting: MiMonitoring.Setting) -> Data? {
@@ -200,13 +213,13 @@ final class AppModel: ObservableObject {
 
     /// The switch; turning it on asks iOS for the location permission and a first fix.
     func setShareLocation(_ on: Bool) {
-        UserDefaults.standard.set(on, forKey: Self.shareLocationKey)
+        defaults.set(on, forKey: Self.shareLocationKey)
         if on { phoneLocation.refresh() }
     }
 
     /// When the app comes to the front: a fresh fix for the next time the band asks.
     func refreshSharedLocation() {
-        if !isDemo, UserDefaults.standard.bool(forKey: Self.shareLocationKey) { phoneLocation.refresh() }
+        if !isDemo, defaults.bool(forKey: Self.shareLocationKey) { phoneLocation.refresh() }
     }
     /// Ringing stops by itself after this long.
     static let ringLimit: TimeInterval = 120
@@ -220,7 +233,7 @@ final class AppModel: ObservableObject {
 
     /// Holds a session with the selected band while Stay connected is on; lets go otherwise.
     func updateHold() {
-        guard !isDemo, UserDefaults.standard.bool(forKey: Self.stayConnectedKey) else {
+        guard !isDemo, defaults.bool(forKey: Self.stayConnectedKey) else {
             link.hold(nil)
             return
         }
@@ -252,7 +265,7 @@ final class AppModel: ObservableObject {
         } else {
             stop()
         }
-        guard !isDemo, UserDefaults.standard.bool(forKey: Self.stayConnectedKey) else { return }
+        guard !isDemo, defaults.bool(forKey: Self.stayConnectedKey) else { return }
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Stay connected") { [weak self] in
             self?.endBackgroundTask()
@@ -272,7 +285,7 @@ final class AppModel: ObservableObject {
 
     /// The Stay connected switch. Turning it on asks for notifications, which Find Phone shows.
     func setStayConnected(_ on: Bool) {
-        UserDefaults.standard.set(on, forKey: Self.stayConnectedKey)
+        defaults.set(on, forKey: Self.stayConnectedKey)
         if on { findPhoneAlert?.requestPermission() }
         updateHold()
     }
@@ -280,7 +293,7 @@ final class AppModel: ObservableObject {
     /// The band on the Band tab: the one picked there, else the first added.
     func selectedBand() -> Band? {
         let bands = (try? context.fetch(FetchDescriptor<Band>(sortBy: [SortDescriptor(\.addedAt)]))) ?? []
-        let selected = UserDefaults.standard.string(forKey: "selectedBand") ?? ""
+        let selected = defaults.string(forKey: "selectedBand") ?? ""
         return bands.first { $0.id.uuidString == selected } ?? bands.first
     }
 
@@ -349,7 +362,7 @@ final class AppModel: ObservableObject {
     private func sessionEnded(_ id: UUID, _ outcome: BandLink.Outcome) {
         if let sent = sleepWriteBack, sent.bandID == id {
             sleepWriteBack = nil
-            if outcome == .complete { UserDefaults.standard.set(sent.wake, forKey: "sleepToBandWake.\(id.uuidString)") }
+            if outcome == .complete { defaults.set(sent.wake, forKey: "sleepToBandWake.\(id.uuidString)") }
             return  // a single command, not a sync: nothing to parse, score or report
         }
         let drafts = sessionDrafts
@@ -383,10 +396,10 @@ final class AppModel: ObservableObject {
     /// The working key moves to the front; the band's Bluetooth name ("Xiaomi Smart Band 10 Pro
     /// D9B9") settles its name and model.
     private func identified(_ id: UUID, _ keyIndex: Int, _ name: String?) {
-        var keys = Vault.bandKeys(id)
+        var keys = vault.bandKeys(id)
         if keyIndex > 0, keyIndex < keys.count {
             keys.insert(keys.remove(at: keyIndex), at: 0)
-            Vault.setBandKeys(keys, for: id)
+            if !vault.setBandKeys(keys, for: id) { link.note(Self.keySaveFailure) }
         }
         if let name, name.localizedCaseInsensitiveContains("band"), let band = band(id), band.name != name {
             band.name = name
@@ -414,17 +427,22 @@ final class AppModel: ObservableObject {
                 if first.healthExportNamespace == nil { first.healthExportNamespace = band.healthExportNamespace }
             }
             let from = band.id
+            // The keys move first: when they can't be saved, the duplicate stays as it is (with its
+            // key) and is tried again at the next launch.
+            guard vault.setBandKeys(vault.bandKeys(first.id) + vault.bandKeys(from), for: first.id) else {
+                link.note(Self.keySaveFailure)
+                continue
+            }
             reassign(from: from, to: first.id)
-            Vault.setBandKeys(Vault.bandKeys(first.id) + Vault.bandKeys(from), for: first.id)
-            Vault.removeBandKey(from)
+            vault.removeBandKey(from)
             if band.name.localizedCaseInsensitiveContains("pro"), !first.name.localizedCaseInsensitiveContains("pro") {
                 first.name = band.name
                 first.model = band.model
             }
             first.lastSyncAt = [first.lastSyncAt, band.lastSyncAt].compactMap { $0 }.max()
             if first.lastBattery == nil { first.lastBattery = band.lastBattery }
-            if UserDefaults.standard.string(forKey: "selectedBand") == from.uuidString {
-                UserDefaults.standard.set(first.id.uuidString, forKey: "selectedBand")
+            if defaults.string(forKey: "selectedBand") == from.uuidString {
+                defaults.set(first.id.uuidString, forKey: "selectedBand")
             }
             context.delete(band)
             changed = true

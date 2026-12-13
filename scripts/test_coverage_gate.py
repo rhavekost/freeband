@@ -62,6 +62,7 @@ class CoverageGateTests(unittest.TestCase):
         set_file(report, "Data/Store.swift", 80, 100)
         set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
         set_file(report, "Integrations/HealthExportService.swift", 70, 100)
+        set_file(report, "App/AppModel.swift", 60, 100)
         code, out = run_gate(report)
         self.assertEqual(code, 0, out)
 
@@ -75,18 +76,38 @@ class CoverageGateTests(unittest.TestCase):
         self.assertIn("1.0%", analytics)
 
     def test_unenforced_layer_reports_only(self):
-        # AppModel is at 0% against a floor of 60: it is listed as below its floor, and does not fail the gate.
+        # With AppModel switched to report-only, at 0% against a floor of 60 it is listed as below its
+        # floor and does not fail the gate.
+        floors = json.loads(FLOORS.read_text())
+        for layer in floors["layers"]:
+            if layer["name"] == "AppModel":
+                layer["enforce"] = False
         report = sample()
         set_file(report, "Analytics/B.swift", 90, 100)
         set_file(report, "Data/Store.swift", 80, 100)
         set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
         set_file(report, "Integrations/HealthExportService.swift", 70, 100)
-        code, out = run_gate(report)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "floors.json"
+            path.write_text(json.dumps(floors))
+            code, out = run_gate(report, floors=path)
         self.assertEqual(code, 0, out)
         app = next(l for l in out.splitlines() if l.startswith("AppModel"))
         self.assertIn("0.0%", app)
         self.assertIn("below, not enforced", app)
         self.assertNotIn("FAIL", app)
+
+    def test_enforced_app_model_below_its_floor_fails(self):
+        report = sample()
+        set_file(report, "Analytics/B.swift", 90, 100)
+        set_file(report, "Data/Store.swift", 80, 100)
+        set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
+        set_file(report, "Integrations/HealthExportService.swift", 70, 100)
+        set_file(report, "App/AppModel.swift", 59, 100)
+        code, out = run_gate(report)
+        self.assertEqual(code, 1)
+        app = next(l for l in out.splitlines() if l.startswith("AppModel"))
+        self.assertIn("FAIL", app)
 
     def test_enforced_export_service_below_its_floor_fails(self):
         report = sample()
@@ -164,7 +185,7 @@ class CoverageGateTests(unittest.TestCase):
         floors = json.loads(FLOORS.read_text())
         want = {"Protocol": (90, True), "Activity": (90, True), "Analytics": (90, True), "Data": (80, True),
                 "KeyStore": (80, True), "ExportCore": (85, True), "ExportService": (70, True),
-                "AppModel": (60, False), "BandLink": (0, False)}
+                "AppModel": (60, True), "BandLink": (0, False)}
         self.assertEqual({l["name"]: (l["floor"], l["enforce"]) for l in floors["layers"]}, want)
         self.assertEqual(floors["overall"], {"floor": 80, "enforce": False})
 

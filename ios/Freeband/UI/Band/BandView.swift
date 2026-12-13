@@ -299,7 +299,7 @@ struct AboutBandView: View {
         [
             (String(localized: "Model"), band.shortName),
             band.macSuffix.map { (String(localized: "ID"), $0) },
-            (String(localized: "Key"), Vault.bandKey(band.id).map { BandKey(hex: $0).masked } ?? String(localized: "None")),
+            (String(localized: "Key"), KeychainVault().bandKey(band.id).map { BandKey(hex: $0).masked } ?? String(localized: "None")),
             band.firmware.map { (String(localized: "Firmware"), $0) },
             band.hardwareModel.map { (String(localized: "Hardware"), $0) },
             band.lastBattery.map { (String(localized: "Battery"), FBFormat.percent(Double($0) / 100)) },

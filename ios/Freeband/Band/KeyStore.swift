@@ -227,12 +227,14 @@ enum Vault {
          kSecAttrAccount as String: account]
     }
 
-    static func set(_ value: String, for account: String) {
+    /// False when the Keychain refused the item (the old value is gone by then: it is deleted first).
+    @discardableResult
+    static func set(_ value: String, for account: String) -> Bool {
         SecItemDelete(query(account) as CFDictionary)
         var item = query(account)
         item[kSecValueData as String] = Data(value.utf8)
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(item as CFDictionary, nil)
+        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
 
     static func get(_ account: String) -> String? {
@@ -256,15 +258,35 @@ enum Vault {
         return stored.split(separator: ",").map(String.init).filter { $0.count == 32 }
     }
 
-    static func setBandKeys(_ keys: [String], for bandID: UUID) {
+    /// False when the Keychain refused to store the keys.
+    @discardableResult
+    static func setBandKeys(_ keys: [String], for bandID: UUID) -> Bool {
         var unique: [String] = []
         for key in keys.map({ $0.lowercased() }) where !unique.contains(key) { unique.append(key) }
-        if unique.isEmpty { removeBandKey(bandID) } else { set(unique.joined(separator: ","), for: "band-key-\(bandID.uuidString)") }
+        if unique.isEmpty { removeBandKey(bandID); return true }
+        return set(unique.joined(separator: ","), for: "band-key-\(bandID.uuidString)")
     }
 
     static func bandKey(_ bandID: UUID) -> String? { bandKeys(bandID).first }
     static func removeBandKey(_ bandID: UUID) { remove("band-key-\(bandID.uuidString)") }
 
+}
+
+/// The band keys as `AppModel` uses them, so tests can swap the Keychain for a dictionary.
+protocol KeyVaulting {
+    func bandKeys(_ bandID: UUID) -> [String]
+    /// False when the keys could not be stored; the stored keys are then not to be relied on.
+    @discardableResult func setBandKeys(_ keys: [String], for bandID: UUID) -> Bool
+    func removeBandKey(_ bandID: UUID)
+    func bandKey(_ bandID: UUID) -> String?
+}
+
+/// The app's vault: forwards to the static `Vault` (kept as it is for the standalone keystore program).
+struct KeychainVault: KeyVaulting {
+    func bandKeys(_ bandID: UUID) -> [String] { Vault.bandKeys(bandID) }
+    @discardableResult func setBandKeys(_ keys: [String], for bandID: UUID) -> Bool { Vault.setBandKeys(keys, for: bandID) }
+    func removeBandKey(_ bandID: UUID) { Vault.removeBandKey(bandID) }
+    func bandKey(_ bandID: UUID) -> String? { Vault.bandKey(bandID) }
 }
 
 extension BandKey {

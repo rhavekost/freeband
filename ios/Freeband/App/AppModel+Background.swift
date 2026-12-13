@@ -34,7 +34,7 @@ extension AppModel {
                 guard let model = AppModel.shared else { return task.setTaskCompleted(success: false) }
                 model.link.note("background refresh: task delivered")
                 model.scheduleBackgroundRefresh()
-                guard BackgroundRefreshPolicy.isEnabled() else {
+                guard BackgroundRefreshPolicy.isEnabled(model.defaults) else {
                     model.link.note("background refresh: ignored, disabled")
                     return task.setTaskCompleted(success: true)
                 }
@@ -48,7 +48,7 @@ extension AppModel {
     }
 
     func scheduleBackgroundRefresh() {
-        guard !isDemo, BackgroundRefreshPolicy.isEnabled() else { return }
+        guard !isDemo, BackgroundRefreshPolicy.isEnabled(defaults) else { return }
         let request = BGAppRefreshTaskRequest(identifier: Self.backgroundRefreshID)
         request.earliestBeginDate = Date().addingTimeInterval(Self.backgroundSyncAfter)
         do {
@@ -61,7 +61,7 @@ extension AppModel {
     }
 
     func setBackgroundRefreshSync(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: Self.backgroundRefreshEnabledKey)
+        defaults.set(enabled, forKey: Self.backgroundRefreshEnabledKey)
         if enabled { scheduleBackgroundRefresh() }
         else {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundRefreshID)
@@ -83,7 +83,7 @@ extension AppModel {
 
     /// Syncs the selected band if its last complete sync is old. Returns when the session ended.
     func backgroundSync(_ reason: String, now: Date = Date()) async {
-        guard !isDemo, UserDefaults.standard.bool(forKey: "onboarded"), let band = selectedBand(), !link.phase.isBusy else { return }
+        guard !isDemo, defaults.bool(forKey: "onboarded"), let band = selectedBand(), !link.phase.isBusy else { return }
         guard Self.backgroundSyncDue(lastSync: band.lastSyncAt, lastAttempt: lastBackgroundSync, now: now) else { return }
         lastBackgroundSync = now
         link.note("background sync: \(reason)")
@@ -98,10 +98,10 @@ extension AppModel {
     func notifyMorningSummary(_ bandID: UUID) {
         guard !isDemo, UIApplication.shared.applicationState != .active else { return }
         let today = DayKey.current(Date()).index
-        guard UserDefaults.standard.integer(forKey: "morningSummaryDay") != today else { return }
+        guard defaults.integer(forKey: "morningSummaryDay") != today else { return }
         let scores = try? context.fetch(FetchDescriptor<DailyScore>(predicate: #Predicate { $0.bandID == bandID && $0.dayIndex == today }))
         guard let score = scores?.first, score.recoveryScore != nil || score.sleepScore != nil else { return }
-        UserDefaults.standard.set(today, forKey: "morningSummaryDay")
+        defaults.set(today, forKey: "morningSummaryDay")
         let content = UNMutableNotificationContent()
         content.title = score.recoveryScore.map { DayVerdict(recovery: Double($0)).word }
             ?? score.sleepScore.map { ScoreBand.sleep(Double($0)).word } ?? ""
@@ -112,12 +112,12 @@ extension AppModel {
 
 
     func writeBackSleep(_ bandID: UUID) {
-        guard !isDemo, UserDefaults.standard.bool(forKey: Self.sleepToBandKey), let band = band(bandID) else { return }
+        guard !isDemo, defaults.bool(forKey: Self.sleepToBandKey), let band = band(bandID) else { return }
         let today = DayKey.current(Date()).index
         let nights = (try? context.fetch(FetchDescriptor<SleepRecord>(
             predicate: #Predicate { $0.bandID == bandID && $0.dayIndex == today && !$0.isNap }))) ?? []
         guard let night = nights.max(by: { $0.wakeTime.timeIntervalSince($0.bedTime) < $1.wakeTime.timeIntervalSince($1.bedTime) }),
-              UserDefaults.standard.double(forKey: "sleepToBandWake.\(bandID.uuidString)") != night.wakeTime.timeIntervalSince1970 else { return }
+              defaults.double(forKey: "sleepToBandWake.\(bandID.uuidString)") != night.wakeTime.timeIntervalSince1970 else { return }
         let scores = try? context.fetch(FetchDescriptor<DailyScore>(predicate: #Predicate { $0.bandID == bandID && $0.dayIndex == today }))
         let metrics = scores?.first?.result?.sleep.metrics
         guard let asleep = metrics.map({ Int($0.totalSleepMinutes.rounded()) }) ?? night.totalSleepMinutes, asleep > 0 else { return }

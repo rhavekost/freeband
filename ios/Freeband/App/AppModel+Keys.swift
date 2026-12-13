@@ -25,6 +25,11 @@ extension AppModel {
                 return band.name == lead.name.trimmingCharacters(in: .whitespaces)
             }
             let band = match ?? Band(name: BandKey.bestName(group), mac: lead.mac)
+            // The key first: a band whose key can't be saved is not added, and an existing one is left as it is.
+            guard vault.setBandKeys(vault.bandKeys(band.id) + group.map(\.hex), for: band.id) else {
+                link.note(Self.keySaveFailure)
+                continue
+            }
             if match == nil {
                 context.insert(band)
                 bands.append(band)
@@ -32,7 +37,6 @@ extension AppModel {
                 band.name = BandKey.bestName(group)
                 band.model = Band.modelCode(for: band.name)
             }
-            Vault.setBandKeys(Vault.bandKeys(band.id) + group.map(\.hex), for: band.id)
             if !result.contains(where: { $0.id == band.id }) { result.append(band) }
         }
         try? context.save()
@@ -44,7 +48,7 @@ extension AppModel {
         do { try healthExport.suppressHistory(); dataDeletionError = nil }
         catch { dataDeletionError = String(localized: "Could not safely delete local data. Try again."); return false }
         let id = band.id
-        Vault.removeBandKey(id)
+        vault.removeBandKey(id)
         try? context.delete(model: Sample.self, where: #Predicate { $0.bandID == id })
         try? context.delete(model: ActivityBlob.self, where: #Predicate { $0.bandID == id })
         ActivityIngest.deleteDerived(context: context, bandID: id, includingScores: true)
