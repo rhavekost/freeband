@@ -14,7 +14,9 @@ what happens in CI and on a fresh clone. With files here it runs two checks over
 - every file parses with the app's own parser (`ActivityParser.parse`) without an error (a short file, a
   CRC mismatch or a malformed body fails);
 - every sleep file (the parser says so from the file's id) yields at least one deep, light or REM
-  segment, and its segments do not overlap.
+  segment, its segments do not overlap, and what Apple Health export makes of them (`HealthExportMapping`)
+  neither overlaps nor drops a segment. Files whose session comes only from fell-asleep and woke-up
+  events (no stages by design) are skipped; a sleep file the mapper turns into no night at all fails.
 
 A failure names the file and the problem, never its contents.
 

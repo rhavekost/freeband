@@ -168,4 +168,36 @@ import Testing
         let spanning = try #require(objects.first { $0.startDate < change && $0.endDate > change })
         #expect(spanning.endDate.timeIntervalSince(spanning.startDate) == 70 * 60)
     }
+
+    // MARK: - Phase changes that are not on a whole minute
+
+    /// A sleep-stages file's phase changes are second-accurate. `IngestMapper.sleepDraft` rounds each
+    /// segment's length to whole minutes, so a segment can end after the next one starts, or after wake
+    /// time, and Health export would reject the night. Both expectations fail today; the known issues flip
+    /// to failures once the mapper is fixed, which is the cue to remove them.
+    @Test func offMinuteSleepStagesStayContiguousInHealth() throws {
+        let bed = Date(timeIntervalSince1970: 1_700_000_040)  // 40 s past a minute
+        // Seconds per stretch: three round up (.67 of a minute), the last one rounds up past wake time.
+        let night: [(SleepStage, Int)] = [(.light, 45 * 60 + 40), (.deep, 30 * 60 + 40), (.rem, 20 * 60 + 40),
+                                          (.light, 40 * 60 + 40)]
+        var cursor = bed
+        var changes: [SleepStageSample] = []
+        for (stage, seconds) in night {
+            changes.append(SleepStageSample(ts: cursor, stage: stage, raw: 0, durationMinutes: nil))
+            cursor = cursor.addingTimeInterval(TimeInterval(seconds))
+        }
+        let file = SleepStages(version: 2, unknown1: [], totalMinutes: 138, bedTime: bed, wakeTime: cursor,
+                               unknown2: [], deepMinutes: 31, lightMinutes: 87, remMinutes: 21, awakeMinutes: 0,
+                               unknown3: 0, noData: false, stages: changes, trailingBytes: 0)
+        let draft = try #require(IngestMapper.sleepDraft(stages: file, tzOffsetMinutes: 0, hex: "00"))
+        #expect(draft.segments.count == night.count)
+
+        let check = SleepExportCheck(draft)
+        withKnownIssue("IngestMapper.sleepDraft rounds stage minutes, so off-minute phase changes overlap in Apple Health; HealthExportService rejects the batch") {
+            #expect(check.overlaps.isEmpty, "samples overlap at \(check.overlaps)")
+        }
+        withKnownIssue("IngestMapper.sleepDraft rounds the last stage past wake time, so Health export drops it") {
+            #expect(check.dropped == 0, "\(check.dropped) segment(s) dropped")
+        }
+    }
 }

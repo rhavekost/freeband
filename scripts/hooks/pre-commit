@@ -4,13 +4,22 @@
 # this catches a force-add (`git add -f`). Install with `make hooks`.
 #
 # Reads the staged paths (added, copied, modified, renamed) and exits 1 if any is an offender.
+# Fails closed: if git cannot list the staged paths, the commit is refused too.
 set -u
 
 dir='ios/FreebandTests/LocalRecordings/'
 
+# Staged paths, NUL-separated, kept in a file so git's exit status is not lost in a pipeline.
+list=$(mktemp) || { echo "pre-commit: cannot create a temporary file; refusing to commit." >&2; exit 1; }
+trap 'rm -f "$list"' EXIT INT TERM
+if ! git diff --cached --name-only -z --diff-filter=ACMR > "$list"; then
+    echo "pre-commit: could not list the staged files; refusing to commit." >&2
+    exit 1
+fi
+
 # Prints each staged path under the folder that is not the README.
 offending_paths() {
-    git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n' | while IFS= read -r path; do
+    tr '\0' '\n' < "$list" | while IFS= read -r path; do
         case "$path" in
             "${dir}README.md") ;;
             "${dir}"*) printf '%s\n' "$path" ;;
