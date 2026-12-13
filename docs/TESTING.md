@@ -31,7 +31,9 @@ simulator defaults to `iPhone 18 Pro`; pick another with
 - `harness` runs `make harness`.
 - `unit` runs `make coverage` after `harness` passes, and uploads `Unit.xcresult`.
 - `ui` runs `make test-ui` after `unit` passes, **only on pull requests, the nightly schedule (09:00 UTC) and
-  manual runs**. A plain push to `rob` does not run it; it is the slow job.
+  manual runs**. A plain push to `rob` does not run it; it is the slow job. GitHub fires scheduled workflows only
+from the repository's default branch, which is `rob` in this fork today; if the default branch changes, the
+nightly run changes with it.
 
 CI reports only. It does not block merges. To run the UI job on a branch without a PR:
 `gh workflow run ci.yml -R rhavekost/freeband --ref <branch>`. (In this checkout `gh` defaults to the upstream
@@ -61,14 +63,21 @@ line coverage of `Freeband.app` from the `Unit` run, per layer (the globs are re
 | ExportService | `Integrations/HealthExportService.swift` | 70% | yes |
 | AppModel | `App/AppModel*.swift`, `App/BackgroundRefreshPolicy.swift` | 60% | yes |
 | BandLink | `Band/BandLink.swift` | 0% | no, until phase 5 |
-| Overall | everything above | 80% | no, until phase 5 |
+| Overall | every file in `Freeband.app`: the layers above plus everything outside them, including all of `UI/` | 80% | no, report-only |
+
+**Overall is the whole app, not the non-UI code.** `scripts/coverage_gate.py` adds every file to Overall, and the
+files no layer claims (the gate lists them as "Other", which is all of `UI/` and the app entry points) count in
+the denominator with their near-zero coverage. That is why Overall reads about 28.6% while every enforced layer
+is above its floor. The spec's target is "overall non-UI 80%", so enforcing it needs the gate to exclude `UI/`
+and the other non-layer files from Overall first. That is a separate follow-up, not part of phase 5: the
+`BandLink` tests alone leave roughly 15k untested SwiftUI lines in the denominator.
 
 Never lower a floor to get a build green; raise it when a layer improves. Add a layer by adding an entry to the
 JSON file. Migration has no line floor: `MigrationTests` opens real old-schema stores and checks row counts.
 
 Test folders under `ios/FreebandTests/` mirror the layers: `Protocol`, `Activity`, `Analytics`, `Ingest`,
 `Store`, `Migration`, `HealthExport`, `KeyStore`, `Background`, `AppModel`, plus `Support` (shared fakes,
-builders and the harness bridge) and `Fixtures`.
+builders and the harness bridge), `Fixtures` and `LocalRecordings` (the opt-in suite, see below).
 
 ## Porting pattern, and `ios/tests/` is upstream's
 
@@ -144,7 +153,7 @@ a stored file yields, bump `ActivityIngest.parserVersion` (`AGENTS.md`, step 9).
 Neither of these is started.
 
 **Phase 5: the `BandLink` seam.** `Band/BandLink.swift` (CoreBluetooth) has no tests and a 0% non-enforced floor,
-and the overall 80% floor is report-only because of it. The spec adds a `BandTransport` protocol for the slice
+which holds the Overall figure down too (but see the Overall note above: BandLink is not the main reason). The spec adds a `BandTransport` protocol for the slice
 of CoreBluetooth `BandLink` uses (scan, connect, discover, write, notify, state restoration), a
 `CoreBluetoothTransport` wrapper with today's behaviour as the default, a `ScriptedBand` fake that answers
 byte exchanges generated from the protocol vectors and synthetic activity files, and an injected clock for
@@ -153,7 +162,8 @@ the band delete it) unless "clear" is on and the file is complete. The depth of 
 the default is to pull the fetch-queue, acknowledge and timeout/retry decisions into small pure functions and
 leave the CoreBluetooth glue untested (floor around 40%); the alternative is the full transport rework (about
 75%, a large diff to an upstream file). It does not start until the maintainer confirms. When it lands, set the
-BandLink floor and enforce it, and turn on the overall floor.
+BandLink floor and enforce it. Enforcing Overall is a separate step (change the gate to leave `UI/` out of
+it first).
 
 **Phase C: package extraction.** Split the source into Swift package modules that follow the test folders:
 Protocol + Activity become `FreebandProtocol`, Analytics becomes `FreebandAnalytics`, Ingest + Store + Migration
