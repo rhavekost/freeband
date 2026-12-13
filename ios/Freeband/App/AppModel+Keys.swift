@@ -6,18 +6,29 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
+/// What `AppModel.add(keys:)` did: the bands the keys now belong to, and how many key writes the keychain
+/// refused. Two key groups can fold into one band (a MAC group and a MAC-less group with the same name), so
+/// the number of bands says nothing about whether every write went through; `refusedWrites` does.
+struct KeyImport {
+    let bands: [Band]
+    let refusedWrites: Int
+    var hadRefusal: Bool { refusedWrites > 0 }
+}
+
 /// Adding and removing bands and their keys, and deleting everything.
 @MainActor
 extension AppModel {
     // MARK: keys
 
     /// Adds one band per MAC for the chosen keys, or adds the keys to a band already added.
-    /// Keys that worked before stay first; new ones are tried after them.
+    /// Keys that worked before stay first; new ones are tried after them. A group whose key the keychain
+    /// refuses is skipped and counted in `refusedWrites`; adding again retries it.
     @discardableResult
-    func add(keys: [BandKey]) -> [Band] {
-        guard !isDemo else { return [] }
+    func add(keys: [BandKey]) -> KeyImport {
+        guard !isDemo else { return KeyImport(bands: [], refusedWrites: 0) }
         var bands = (try? context.fetch(FetchDescriptor<Band>())) ?? []
         var result: [Band] = []
+        var refused = 0
         for group in BandKey.groupedByBand(keys) {
             let lead = group[0]
             let match = bands.first { band in
@@ -30,6 +41,7 @@ extension AppModel {
             // has to be imported again.
             guard vault.setBandKeys(vault.bandKeys(band.id) + group.map(\.hex), for: band.id) else {
                 link.note(Self.keySaveFailure)
+                refused += 1
                 continue
             }
             if match == nil {
@@ -42,7 +54,7 @@ extension AppModel {
             if !result.contains(where: { $0.id == band.id }) { result.append(band) }
         }
         try? context.save()
-        return result
+        return KeyImport(bands: result, refusedWrites: refused)
     }
 
     /// Removes the band with everything stored for it: samples, raw files, derived rows, scores.

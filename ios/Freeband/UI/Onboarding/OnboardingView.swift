@@ -121,6 +121,8 @@ struct KeyImportStep: View {
     @State private var found: [BandKey] = []
     @State private var chosen: Set<String> = []
     @State private var error: String?
+    /// The folder hint under the error applies to folder errors, not to a refused keychain write.
+    @State private var errorIsFolder = true
 
     var body: some View {
         ScrollView {
@@ -161,10 +163,12 @@ struct KeyImportStep: View {
                             }
                             .textStyle(.body)
                             .foregroundStyle(.textPrimary)
-                            Text("If the Mi Fitness folder isn't there, open Mi Fitness once and let the band sync.")
-                                .textStyle(.subhead)
-                                .foregroundStyle(.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if errorIsFolder {
+                                Text("If the Mi Fitness folder isn't there, open Mi Fitness once and let the band sync.")
+                                    .textStyle(.subhead)
+                                    .foregroundStyle(.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                 }
@@ -184,12 +188,13 @@ struct KeyImportStep: View {
             } else {
                 let keys = found.filter { chosen.contains($0.hex) }
                 let added = model.add(keys: keys)
-                if added.count < BandKey.groupedByBand(keys).count {
-                    // Some key was refused by the keychain: stay here, and Continue tries again (adding is repeatable).
+                if added.hadRefusal {
+                    // The keychain refused a key write: stay here, and Continue tries again (adding is repeatable).
+                    errorIsFolder = false
                     error = String(localized: "Freeband couldn't save every band's key in this phone's keychain. Try again.")
                 } else {
                     error = nil
-                    done(added)
+                    done(added.bands)
                 }
             }
         }
@@ -201,6 +206,7 @@ struct KeyImportStep: View {
                 error = nil
             } catch {
                 found = []
+                errorIsFolder = true
                 self.error = error.localizedDescription
             }
         }

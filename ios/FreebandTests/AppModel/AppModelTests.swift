@@ -111,8 +111,9 @@ import Testing
 
         let added = rig.model.add(keys: keys)
 
-        #expect(added.count == 1)
-        let band = try #require(added.first)
+        #expect(added.bands.count == 1)
+        #expect(!added.hadRefusal)
+        let band = try #require(added.bands.first)
         #expect(band.name.localizedCaseInsensitiveContains("pro"))
         #expect(rig.vault.bandKeys(band.id) == [Self.key, Self.otherKey])
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 1)
@@ -124,15 +125,16 @@ import Testing
 
         let added = rig.model.add(keys: [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.key)])
 
-        #expect(added.isEmpty, "a band whose key was not saved is not added")
+        #expect(added.bands.isEmpty, "a band whose key was not saved is not added")
+        #expect(added.refusedWrites == 1)
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 0)
         #expect(rig.vault.stored.isEmpty)
         #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
     }
 
-    /// The key import reports fewer bands than it was given when the keychain gives out part way: the
-    /// onboarding step compares the two counts and stays on its screen with an error.
-    @Test func importReturnsFewerBandsThanKeyGroupsWhenAWriteIsRefused() async throws {
+    /// The key import reports a refused write when the keychain gives out part way: the onboarding step shows
+    /// its keychain error from `hadRefusal`, stays on its screen, and Continue tries again.
+    @Test func importReportsARefusedWriteWhenTheKeychainGivesOutPartWay() async throws {
         let rig = try await Rig()
         let keys = [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.key),
                     BandKey(name: "Xiaomi Smart Band 10 AB12", mac: "AA:BB:CC:DD:AB:12", hex: Self.otherKey)]
@@ -141,15 +143,37 @@ import Testing
         let added = rig.model.add(keys: keys)
 
         #expect(BandKey.groupedByBand(keys).count == 2)
-        #expect(added.count == 1, "the second band's key was refused")
+        #expect(added.hadRefusal)
+        #expect(added.refusedWrites == 1, "the second band's key was refused")
+        #expect(added.bands.count == 1)
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 1)
-        #expect(rig.vault.bandKeys(try #require(added.first).id) == [Self.key])
+        #expect(rig.vault.bandKeys(try #require(added.bands.first).id) == [Self.key])
 
         // Continue is pressed again: the first band is matched, the second is added.
         rig.vault.allowedWrites = nil
         let again = rig.model.add(keys: keys)
-        #expect(again.count == 2)
+        #expect(!again.hadRefusal)
+        #expect(again.bands.count == 2)
         #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 2)
+    }
+
+    /// A key group with a MAC and one without, under the same name, are two groups but one band (`add` matches
+    /// by name when either side has no MAC). Every write succeeds, so nothing is refused; counting bands against
+    /// groups used to report a keychain error here, and Continue repeated it.
+    @Test func aMACGroupAndAMACLessGroupWithOneNameFoldIntoOneBandWithoutARefusal() async throws {
+        let rig = try await Rig()
+        let keys = [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.key),
+                    BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: nil, hex: Self.otherKey)]
+        #expect(BandKey.groupedByBand(keys).count == 2)
+
+        let added = rig.model.add(keys: keys)
+
+        #expect(!added.hadRefusal)
+        #expect(added.refusedWrites == 0)
+        #expect(added.bands.count == 1)
+        #expect(try rig.context.fetchCount(FetchDescriptor<Band>()) == 1)
+        #expect(rig.vault.bandKeys(try #require(added.bands.first).id) == [Self.key, Self.otherKey])
+        #expect(!rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
     }
 
     @Test func refusedKeyWriteWhenAddingToAKnownBandDeletesItsKeysAsTheKeychainDoes() async throws {
@@ -161,7 +185,8 @@ import Testing
 
         let added = rig.model.add(keys: [BandKey(name: "Xiaomi Smart Band 10 5E6F", mac: Self.mac, hex: Self.otherKey)])
 
-        #expect(added.isEmpty)
+        #expect(added.bands.isEmpty)
+        #expect(added.hadRefusal)
         #expect(rig.vault.bandKeys(band.id).isEmpty, "Vault.set deletes the old item before it adds the new one")
         #expect(rig.link.log.lines.contains { $0.hasSuffix(AppModel.keySaveFailure) })
     }
