@@ -7624,6 +7624,16 @@
           }
         }
       }
+    },
+    "Freeband couldn't save every band's key in this phone's keychain. Try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freeband bazı bantların anahtarlarını bu telefonun anahtar zincirine kaydedemedi. Tekrar deneyin."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
