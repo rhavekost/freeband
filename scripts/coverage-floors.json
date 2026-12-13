@@ -5,7 +5,7 @@
     {"name": "Protocol",      "floor": 90, "enforce": true,  "globs": ["Band/MiProtocol*.swift", "Band/MiBind.swift"]},
     {"name": "Activity",      "floor": 90, "enforce": true,  "globs": ["Band/ActivityFiles.swift"]},
     {"name": "Analytics",     "floor": 90, "enforce": true,  "globs": ["Analytics/*"]},
-    {"name": "Data",          "floor": 80, "enforce": false, "globs": ["Data/*"]},
+    {"name": "Data",          "floor": 80, "enforce": true,  "globs": ["Data/*"]},
     {"name": "KeyStore",      "floor": 80, "enforce": true,  "globs": ["Band/KeyStore.swift"]},
     {"name": "ExportCore",    "floor": 85, "enforce": true,  "globs": ["Integrations/HealthExportPlan.swift", "Integrations/HealthExportMapping.swift", "Integrations/HealthKitWriter.swift"]},
     {"name": "ExportService", "floor": 70, "enforce": false, "globs": ["Integrations/HealthExportService.swift"]},

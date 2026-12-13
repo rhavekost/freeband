@@ -1,0 +1,4 @@
+{
+  "v0.5.2": {"Band": 1, "Sample": 4, "Webhook": 1, "ActivityBlob": 4, "MinuteDay": 1, "DaySummary": 1, "SleepRecord": 1, "SleepRR": 1, "ManualReading": 4, "DailyScore": 1},
+  "v0.5.3": {"Band": 1, "Sample": 4, "Webhook": 1, "ActivityBlob": 5, "MinuteDay": 1, "DaySummary": 1, "SleepRecord": 1, "SleepRR": 1, "ManualReading": 4, "DailyScore": 1, "Workout": 1}
+}

@@ -46,29 +46,37 @@ final class AppSession: ObservableObject {
     /// Diagnostics.
     static let storeSetAsideKey = "storeSetAside"
 
-    private static func recovered(after error: Error, demo: Bool) -> ModelContainer {
-        let url = ModelConfiguration().url
+    /// The store at `url` (or one in memory), with the recovery described above when it can't be
+    /// opened. `make(demo:)` passes the app's own store location and `UserDefaults.standard`; the
+    /// parameters exist so a test can point it at a scratch file and a scratch defaults suite.
+    static func openStore(at url: URL, inMemory: Bool, defaults: UserDefaults) -> ModelContainer {
+        do {
+            // New models and the two new ActivityBlob attributes all have defaults, so an existing
+            // store migrates lightweight (no VersionedSchema needed for this step).
+            return try ModelContainer(for: Schema(models), configurations: configuration(at: url, inMemory: inMemory))
+        } catch {
+            return recovered(after: error, at: url, inMemory: inMemory, defaults: defaults)
+        }
+    }
+
+    private static func configuration(at url: URL, inMemory: Bool) -> ModelConfiguration {
+        inMemory ? ModelConfiguration(isStoredInMemoryOnly: true) : ModelConfiguration(url: url)
+    }
+
+    private static func recovered(after error: Error, at url: URL, inMemory: Bool, defaults: UserDefaults) -> ModelContainer {
         let stamp = Int(Date().timeIntervalSince1970)
         for suffix in ["", "-wal", "-shm"] {
             let file = URL(fileURLWithPath: url.path + suffix)
             try? FileManager.default.moveItem(at: file, to: URL(fileURLWithPath: url.path + ".set-aside-\(stamp)" + suffix))
         }
-        UserDefaults.standard.set("\(Date().formatted(date: .abbreviated, time: .shortened)): \(error.localizedDescription)", forKey: storeSetAsideKey)
-        if let fresh = try? ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: demo)) { return fresh }
+        defaults.set("\(Date().formatted(date: .abbreviated, time: .shortened)): \(error.localizedDescription)", forKey: storeSetAsideKey)
+        if let fresh = try? ModelContainer(for: Schema(models), configurations: configuration(at: url, inMemory: inMemory)) { return fresh }
         // shortcut: nothing is saved in this state; it only keeps the app from crashing at launch.
         return try! ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
     private static func make(demo: Bool) -> (ModelContainer, AppModel) {
-        let container: ModelContainer
-        do {
-            // New models and the two new ActivityBlob attributes all have defaults, so an existing
-            // store migrates lightweight (no VersionedSchema needed for this step).
-            container = try ModelContainer(for: Schema(models),
-                                           configurations: ModelConfiguration(isStoredInMemoryOnly: demo))
-        } catch {
-            container = recovered(after: error, demo: demo)
-        }
+        let container = openStore(at: ModelConfiguration().url, inMemory: demo, defaults: .standard)
         if demo {
             DemoData.seed(container.mainContext, .full)
         } else {

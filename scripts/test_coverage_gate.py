@@ -59,6 +59,7 @@ class CoverageGateTests(unittest.TestCase):
     def test_all_enforced_layers_at_floor_pass(self):
         report = sample()
         set_file(report, "Analytics/B.swift", 90, 100)
+        set_file(report, "Data/Store.swift", 80, 100)
         set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
         code, out = run_gate(report)
         self.assertEqual(code, 0, out)
@@ -73,17 +74,18 @@ class CoverageGateTests(unittest.TestCase):
         self.assertIn("1.0%", analytics)
 
     def test_unenforced_layer_reports_only(self):
-        # Data is at 50% against a floor of 80, ExportService at 10% against 70, AppModel at 0% against 60:
-        # all three are listed as below their floor, none of them fails the gate.
+        # ExportService is at 10% against a floor of 70, AppModel at 0% against 60: both are listed as
+        # below their floor, neither fails the gate.
         report = sample()
         set_file(report, "Analytics/B.swift", 90, 100)
+        set_file(report, "Data/Store.swift", 80, 100)
         set_file(report, "Integrations/HealthExportPlan.swift", 85, 100)
         code, out = run_gate(report)
         self.assertEqual(code, 0, out)
-        data = next(l for l in out.splitlines() if l.startswith("Data"))
-        self.assertIn("50.0%", data)
-        self.assertIn("below, not enforced", data)
-        self.assertNotIn("FAIL", data)
+        service = next(l for l in out.splitlines() if l.startswith("ExportService"))
+        self.assertIn("10.0%", service)
+        self.assertIn("below, not enforced", service)
+        self.assertNotIn("FAIL", service)
 
     def test_enforce_flag_decides(self):
         floors = json.loads(FLOORS.read_text())
@@ -148,7 +150,7 @@ class CoverageGateTests(unittest.TestCase):
 
     def test_floors_file_matches_the_agreed_floors(self):
         floors = json.loads(FLOORS.read_text())
-        want = {"Protocol": (90, True), "Activity": (90, True), "Analytics": (90, True), "Data": (80, False),
+        want = {"Protocol": (90, True), "Activity": (90, True), "Analytics": (90, True), "Data": (80, True),
                 "KeyStore": (80, True), "ExportCore": (85, True), "ExportService": (70, False),
                 "AppModel": (60, False), "BandLink": (0, False)}
         self.assertEqual({l["name"]: (l["floor"], l["enforce"]) for l in floors["layers"]}, want)
