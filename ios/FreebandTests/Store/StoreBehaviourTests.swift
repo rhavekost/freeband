@@ -9,51 +9,10 @@ import Testing
 @Suite struct StoreBehaviourTests {
     // MARK: - Fixtures
 
-    /// The bytes of the first synthetic fixture file whose name contains `nameContains`, with a CRC
-    /// when the fixture has none (as the assembler delivers them).
-    private static func fixtureFile(_ nameContains: String) throws -> Data {
-        let dir = Fixtures.url("activity/fixtures")
-        for file in ["synthetic.json", "gb_daily_summary.json", "gb_manual_samples_v1.json"] {
-            let json = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent(file))) as? [String: Any]
-            for c in json?["cases"] as? [[String: Any]] ?? [] where (c["name"] as? String ?? "").contains(nameContains) {
-                let hex = (c["hex"] as? String ?? "").filter(\.isHexDigit)
-                var bytes: [UInt8] = stride(from: 0, to: hex.count, by: 2).map { offset in
-                    let i = hex.index(hex.startIndex, offsetBy: offset)
-                    return UInt8(hex[i ..< hex.index(i, offsetBy: 2)], radix: 16)!
-                }
-                if c["has_crc"] as? Bool == false {
-                    let crc = ActivityCRC32.checksum(bytes)
-                    bytes += (0 ..< 4).map { UInt8(truncatingIfNeeded: crc >> (8 * UInt32($0))) }
-                }
-                return Data(bytes)
-            }
-        }
-        throw FixtureMissing(name: nameContains)
-    }
-
-    private struct FixtureMissing: Error { let name: String }
-
     /// Files of every kind that fills a derived model: minute days, two sleep layouts (details with RR,
     /// stages), a day summary and manual readings.
     private static let fileNames = ["daily details v4", "sleep details v5 (SUMMARY)", "sleep stages v2, five",
                                     "daily summary v5 ending", "manual samples v2"]
-
-    /// Stores a file as the app does (`AppModel.storeActivityFile`): a new row, or the existing one
-    /// reset to unparsed when the same file arrives again.
-    private static func store(_ data: Data, band: UUID, in context: ModelContext) throws {
-        let id = try #require(ActivityFileID(data.prefix(7)))
-        let existing = try context.fetch(FetchDescriptor<ActivityBlob>()).first { $0.bandID == band && $0.fileID == id.hex }
-        if let existing {
-            existing.data = data
-            existing.fetchedAt = Date()
-            existing.parsedAt = nil
-            existing.parserVersion = 0
-            existing.parseStatus = ParseStatus.pending.rawValue
-        } else {
-            context.insert(ActivityBlob(bandID: band, id: id, data: data))
-        }
-        try context.save()
-    }
 
     // MARK: - Re-ingest
 
@@ -97,9 +56,9 @@ import Testing
         let context = container.mainContext
         let band = UUID()
         let ingest = ActivityIngest(context: context)
-        let files = try Self.fileNames.map(Self.fixtureFile)
+        let files = try Self.fileNames.map(ActivityFixtureFiles.data)
 
-        for data in files { try Self.store(data, band: band, in: context) }
+        for data in files { try ActivityFixtureFiles.store(data, band: band, in: context) }
         _ = await ingest.ingestPending()
         let first = try Self.snapshot(context)
         // Every kind of file produced rows, so equality below is not comparing empty with empty.
@@ -108,7 +67,7 @@ import Testing
         }
 
         // The band sends the same files again: each blob is reset to unparsed and parsed once more.
-        for data in files { try Self.store(data, band: band, in: context) }
+        for data in files { try ActivityFixtureFiles.store(data, band: band, in: context) }
         #expect(ingest.pendingBlobs().count == files.count)
         _ = await ingest.ingestPending()
         let second = try Self.snapshot(context)
@@ -124,8 +83,8 @@ import Testing
         let context = container.mainContext
         let band = UUID()
         let ingest = ActivityIngest(context: context)
-        let files = try Self.fileNames.map(Self.fixtureFile)
-        for data in files { try Self.store(data, band: band, in: context) }
+        let files = try Self.fileNames.map(ActivityFixtureFiles.data)
+        for data in files { try ActivityFixtureFiles.store(data, band: band, in: context) }
         _ = await ingest.ingestPending()
         let blobs = try context.fetch(FetchDescriptor<ActivityBlob>())
         #expect(blobs.count == files.count)

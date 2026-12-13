@@ -100,6 +100,10 @@ final class HealthExportService: ObservableObject {
             await self.run(generation: current)
         }
     }
+    /// Returns once no export is running, including a run that its predecessor scheduled again.
+    func waitUntilIdle() async {
+        while let running = task { await running.value }
+    }
     private func run(generation current: Int) async {
         do {
             let bands = try context.fetch(FetchDescriptor<Band>())
