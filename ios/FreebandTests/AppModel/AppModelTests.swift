@@ -284,7 +284,8 @@ import Testing
     /// Processing a long history, the work a background run leaves for the app: every stored file is
     /// parsed again (`reparseAll`, the same `ActivityIngest` pass a sync's files go through) and the last 90
     /// days are scored (`rescoreAll`). The sync itself needs a band, so it is not part of it.
-    @Test func backgroundRunFinishesWithinBudget() async throws {
+    /// The BGTask path (`backgroundSync` with a band) waits for the BandLink seam (phase 5).
+    @Test func reparsingNinetyDaysFinishesWithinBudget() async throws {
         let rig = try await Rig()
         let band = rig.addBand()
         let names = AppModelRig.fileNames

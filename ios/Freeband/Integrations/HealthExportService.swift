@@ -83,6 +83,10 @@ final class HealthExportService: ObservableObject {
         for row in rows { row.state = HealthExportEntry.State.suppressed.rawValue }
         try context.save()
     }
+    /// Starts a run of the export. With `onlyIfChanged`, a run is skipped when nothing the export reads has
+    /// changed since the last completed one (`generation` and the permissions match). The rule for callers:
+    /// anything that changes what the export reads must call `invalidate()` before scheduling, or this skip
+    /// will miss the change.
     func schedule(onlyIfChanged: Bool = false) {
         guard enabled, available, !paused else { return }
         refresh()

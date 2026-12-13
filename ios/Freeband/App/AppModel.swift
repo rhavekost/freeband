@@ -546,7 +546,7 @@ final class AppModel: ObservableObject {
     /// Recomputes scores from the earliest touched day of each band; deferred while a session runs.
     func runPendingRollups() {
         guard !link.phase.isBusy, !pendingRollup.isEmpty else { return }
-        let profile = Profile.load()
+        let profile = Profile.load(from: defaults)
         let work = pendingRollup
         pendingRollup = [:]
         for (band, day) in work where self.band(band) != nil {

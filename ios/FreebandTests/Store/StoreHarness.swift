@@ -19,6 +19,9 @@ import SwiftData
 //   - upstream's `fatalError()` when the growing-file fixture does not parse as daily details records a
 //     failure and ends the run early (as in the ingest port).
 //
+// Deviation: upstream's band-name list carries a real band's Bluetooth name suffix (the end of its address).
+// It is replaced by the made-up `5E6F` (AGENTS.md); the name is only matched by family, so the assertion holds.
+//
 // The tallies below are file-scope state: this file has exactly one test that calls `run()`, so nothing
 // else touches them while it runs. Keep it that way.
 
@@ -344,7 +347,7 @@ enum StoreHarness {
     // suffixes and addresses are made up (AGENTS.md).
     let bandNames: [(String, Band.Family, String)] = [
         ("Xiaomi Smart Band 10", .band10, "band10"),
-        ("Xiaomi Smart Band 10 Pro D9B9", .band10Pro, "band10pro"),
+        ("Xiaomi Smart Band 10 Pro 5E6F", .band10Pro, "band10pro"),
         ("Redmi Watch 5 Active D3DD", .redmiWatch5Active, "band10"),
         ("Xiaomi Watch S1 Active", .watchS1Active, "band10"),
         ("XiaomiWatchS1Active 5E6F", .watchS1Active, "band10"),

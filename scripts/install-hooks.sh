@@ -4,15 +4,16 @@
 # It does not set core.hooksPath: a global one (a chain of hooks shared by every repository) would be
 # cut off by a local one, and the chain already runs this repository's own .git/hooks/pre-commit.
 #
-# The link's target is absolute (from the working tree's root), so it also resolves in a linked git
-# worktree, where the hooks directory is one level deeper (.git/worktrees/<name>/hooks).
+# The hooks directory comes from `git rev-parse --git-common-dir`: in a linked git worktree that is the main
+# repository's .git, which is where git looks for hooks (the worktree's own .git/worktrees/<name> has none).
+# The link's target is absolute (from this working tree's root), so it resolves from there.
 #
 # Idempotent: nothing to do when the link already resolves to the script. An older relative link to
 # the script is replaced. Refuses (exit 1) to replace anything else.
 set -eu
 
 top=$(git rev-parse --show-toplevel)
-hooks="$(git rev-parse --git-dir)/hooks"
+hooks="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)/hooks"
 link="$hooks/pre-commit"
 script="$top/scripts/hooks/pre-commit"
 

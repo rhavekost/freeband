@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 ROOT=$PWD
 F=$ROOT/ios/Freeband
 OLDMODELS=$ROOT/ios/tests/health-export/migration
-OUT=$ROOT/ios/FreebandTests/Fixtures/migration
+OUT=${MIGRATION_FIXTURES_OUT:-$ROOT/ios/FreebandTests/Fixtures/migration}   # override: try the script without touching the fixtures
 mkdir -p "$OUT"
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/freeband-migration-fixtures.XXXXXX")
@@ -54,6 +54,12 @@ counts() {
     for model in "$@"; do
         table=Z$(echo "$model" | tr '[:lower:]' '[:upper:]')
         n=$(sqlite3 "$store" "SELECT COUNT(*) FROM $table")
+        # An empty table means the seed no longer writes that model (or the table name changed): the
+        # migration test would then compare nothing for it. Refuse to write such counts.
+        if [ "$n" -eq 0 ]; then
+            echo "make-migration-fixtures: $model has 0 rows in $store ($table); the seed must write every model." >&2
+            exit 1
+        fi
         [ "$first" -eq 1 ] || printf ', '
         printf '"%s": %s' "$model" "$n"
         first=0

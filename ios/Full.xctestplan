@@ -29,10 +29,12 @@
       "containerPath": "container:Freeband.xcodeproj",
       "identifier": "Freeband",
       "name": "Freeband"
-    }
+    },
+    "testExecutionOrdering": "random"
   },
   "testTargets": [
     {
+      "parallelizable": true,
       "target": {
         "containerPath": "container:Freeband.xcodeproj",
         "identifier": "FreebandTests",
